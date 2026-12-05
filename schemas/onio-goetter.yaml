@@ -8,16 +8,36 @@ id_column: id
 title: Codename
 subtitle: [phenomenon, group]
 search: [Codename, phenomenon]
+# ---- kubun-core v2 (Konzept „Kubun Ähnlichkeitsalgorithmus Konzept v1“, Abschnitte 3 und 5) ----
+# Gewichte je Facettengruppe (Summe 1); „share“ verteilt das Gruppengewicht auf die Spalten (ohne share: gleichmäßig).
+# tau: Abstand, ab dem sich zwei Zahlen deutlich verschieden anfühlen (Distanz 1 − e^(−|a−b|/tau)); min/max dienen nur noch der Anzeige.
+# phrase: Wortlaut für Abstecher („teilt nur die Regie“). weight: 0 heißt weiterhin: anzeigen, nicht vergleichen.
+core: 2
+curation:
+  by: Greta Hoffmann (Zuarbeit Claude)
+  status: vorläufig
+  date: 2026-12-05
+  note: "aus den bisherigen Einzelgewichten abgeleitet (Gruppengewicht = Summe der Gewichte / Gesamtsumme)"
+groups:
+  zugehoerigkeit: {label: Zugehörigkeit, weight: 0.34}
+  person: {label: Person, weight: 0.22}
+  charakter: {label: Charakter, weight: 0.22}
+  herkunft: {label: Herkunft, weight: 0.11}
+  rang: {label: Rang, weight: 0.11}
+defaults:
+  links: {alpha: 0.8, beta: 0.2, idf: true}
+magnet: {lambda: 0.5}
+serendipity: {detour_share: 0.10, max_share: 0.30, lambda_r: 0.8, lambda_r_min: 0.4, pool: 4, rare_share: 0.05, near_delta: 0.1, status: vorläufig}
 properties:
   - {key: phenomenon, label: Phänomen, column: Phänomen, type: string, weight: 0}
-  - {key: side, label: Seite, column: Seite, type: enum, weight: 1}
-  - {key: group, label: Gruppe, column: Gruppe, type: enum, weight: 2}
-  - {key: gender, label: Geschlecht, column: Geschlecht, type: enum, weight: 1}
-  - {key: age, label: Alter, column: Alter, type: enum, order: [Baby, Child, Pre-Teen, Teenager, Grown-Up, Older, Alien], weight: 1}
-  - {key: region, label: Region, column: Region, type: links, meta: ort, weight: 1}
-  - {key: tropes, label: Tropes, column: tropes, type: links, meta: thema, meta_parent: g-trope, weight: 1}
-  - {key: rank, label: Sterne, column: 'Rang (Sterne)', type: int, min: 1, max: 5, weight: 1}
-  - {key: relations, label: Beziehungen, column: relations, type: kubunlink, target: onio-goetter, match: id, weight: 1}
+  - {key: side, label: Seite, column: Seite, type: enum, group: zugehoerigkeit, share: 0.33, phrase: die Seite}
+  - {key: group, label: Gruppe, column: Gruppe, type: enum, group: zugehoerigkeit, share: 0.67, phrase: die Gruppe}
+  - {key: gender, label: Geschlecht, column: Geschlecht, type: enum, group: person, share: 0.5, phrase: das Geschlecht}
+  - {key: age, label: Alter, column: Alter, type: enum, order: [Baby, Child, Pre-Teen, Teenager, Grown-Up, Older, Alien], group: person, share: 0.5, phrase: das Alter}
+  - {key: region, label: Region, column: Region, type: links, meta: ort, group: herkunft, phrase: die Region}
+  - {key: tropes, label: Tropes, column: tropes, type: links, meta: thema, meta_parent: g-trope, group: charakter, share: 0.5, phrase: die Tropes}
+  - {key: rank, label: Sterne, column: 'Rang (Sterne)', type: int, min: 1, max: 5, group: rang, tau: 1, phrase: die Sterne}
+  - {key: relations, label: Beziehungen, column: relations, type: kubunlink, target: onio-goetter, match: id, group: charakter, share: 0.5, phrase: die Beziehungen}
   - {key: villagers, label: Villager, column: villagers, type: kubunlink, target: onio-villager, match: id, weight: 0, provenance: Rückverweis}
 sections:
   - {id: who, label: Figur, keys: [phenomenon, gender, age, region, rank]}

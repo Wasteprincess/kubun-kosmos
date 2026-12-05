@@ -8,18 +8,37 @@ id_column: id
 title: title
 subtitle: [subtype, archetype]
 search: [title, brand]
+# ---- kubun-core v2 (Konzept „Kubun Ähnlichkeitsalgorithmus Konzept v1“, Abschnitte 3 und 5) ----
+# Gewichte je Facettengruppe (Summe 1); „share“ verteilt das Gruppengewicht auf die Spalten (ohne share: gleichmäßig).
+# tau: Abstand, ab dem sich zwei Zahlen deutlich verschieden anfühlen (Distanz 1 − e^(−|a−b|/tau)); min/max dienen nur noch der Anzeige.
+# phrase: Wortlaut für Abstecher („teilt nur die Regie“). weight: 0 heißt weiterhin: anzeigen, nicht vergleichen.
+core: 2
+curation:
+  by: Greta Hoffmann (Zuarbeit Claude)
+  status: vorläufig
+  date: 2026-12-05
+  note: "aus den bisherigen Einzelgewichten abgeleitet (Gruppengewicht = Summe der Gewichte / Gesamtsumme)"
+groups:
+  gegenstand: {label: Gegenstand, weight: 0.45}
+  aussehen: {label: Aussehen, weight: 0.28}
+  kontext: {label: Kontext, weight: 0.18}
+  marke: {label: Marke, weight: 0.09}
+defaults:
+  links: {alpha: 0.8, beta: 0.2, idf: true}
+magnet: {lambda: 0.5}
+serendipity: {detour_share: 0.10, max_share: 0.30, lambda_r: 0.8, lambda_r_min: 0.4, pool: 4, rare_share: 0.05, near_delta: 0.1, status: vorläufig}
 properties:
-  - {key: subtype, label: Gegenstand, column: subtypes, type: links, weight: 2}
-  - {key: combined, label: Kombiniert mit, column: combined, type: links, weight: 1, empty: hide}
-  - {key: archetype, label: Archetyp, column: archetype, type: enum, weight: 1}
-  - {key: household, label: Haushaltsbereich, column: household, type: links, weight: 1}
-  - {key: domain, label: Lebensbereich, column: domain, type: links, meta: thema, weight: 1}
-  - {key: function, label: Funktion, column: 'Form Function', type: enum, weight: 1, empty: hide}
-  - {key: color, label: Hauptfarbe, column: color, type: links, weight: 1, empty: hide}
-  - {key: shade, label: Helligkeit, column: Shade, type: enum, weight: 1, empty: hide}
-  - {key: material, label: Material, column: material, type: links, meta: material, weight: 1, empty: hide}
+  - {key: subtype, label: Gegenstand, column: subtypes, type: links, group: gegenstand, share: 0.4, phrase: den Gegenstand}
+  - {key: combined, label: Kombiniert mit, column: combined, type: links, empty: hide, group: gegenstand, share: 0.2, phrase: die Kombination}
+  - {key: archetype, label: Archetyp, column: archetype, type: enum, group: gegenstand, share: 0.2, phrase: den Archetyp}
+  - {key: household, label: Haushaltsbereich, column: household, type: links, group: kontext, share: 0.5, phrase: den Haushaltsbereich}
+  - {key: domain, label: Lebensbereich, column: domain, type: links, meta: thema, group: kontext, share: 0.5, phrase: den Lebensbereich}
+  - {key: function, label: Funktion, column: 'Form Function', type: enum, empty: hide, group: gegenstand, share: 0.2, phrase: die Funktion}
+  - {key: color, label: Hauptfarbe, column: color, type: links, empty: hide, group: aussehen, phrase: die Hauptfarbe}
+  - {key: shade, label: Helligkeit, column: Shade, type: enum, empty: hide, group: aussehen, phrase: die Helligkeit}
+  - {key: material, label: Material, column: material, type: links, meta: material, empty: hide, group: aussehen, phrase: das Material}
   - {key: brand, label: Marke/Symbol, column: 'Company/Logo/Symbol', type: string, weight: 0, empty: hide}
-  - {key: brandtype, label: Markentyp, column: 'Company Type', type: enum, weight: 1, empty: hide}
+  - {key: brandtype, label: Markentyp, column: 'Company Type', type: enum, empty: hide, group: marke, phrase: den Markentyp}
 sections:
   - {id: what, label: Gegenstand, keys: [subtype, combined, archetype, function]}
   - {id: where, label: Bereich, keys: [household, domain]}

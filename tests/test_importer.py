@@ -48,3 +48,53 @@ def test_typumwandlung():
 def test_schema_lint_meldet_verneinung():
     s = {"id": "x", "properties": [{"key": "k", "label": "Nicht vegan", "type": "bool"}], "sections": []}
     assert any("verneinend" in p for p in ki.lint_schema(s, {}))
+
+
+# ---------- kubun-core v2: Gruppen, share, tau ----------
+def _schema(**kw):
+    s = {"id": "x", "groups": {"a": {"weight": 0.6}, "b": {"weight": 0.4}},
+         "properties": [{"key": "p", "label": "P", "type": "int", "group": "a", "tau": 3},
+                        {"key": "q", "label": "Q", "type": "links", "group": "b"}]}
+    s.update(kw)
+    return s
+
+
+def test_gruppen_pruefung():
+    assert ki.lint_groups(_schema()) == []
+    bad = _schema(groups={"a": {"weight": 0.6}, "b": {"weight": 0.6}})
+    assert any("ergeben 1.200" in p for p in ki.lint_groups(bad))
+    s = _schema()
+    s["properties"][1]["group"] = "c"
+    assert any("Gruppe c fehlt" in p for p in ki.lint_schema(s, set()))
+
+
+def test_v2_felder_gehen_in_die_kubun_datei():
+    s = _schema(label="X", core=2, serendipity={"detour_share": 0.1})
+    s["properties"][0].update({"share": 1, "phrase": "das P"})
+    d = ki.schema_fields(s)
+    assert d["core"] == 2 and d["groups"]["a"]["weight"] == 0.6 and d["serendipity"]["detour_share"] == 0.1
+    p = d["schema"][0]
+    assert (p["group"], p["share"], p["tau"], p["phrase"]) == ("a", 1, 3, "das P")
+
+
+def test_alle_schemas_sind_v2_und_stimmig():
+    import glob
+    import yaml
+    metas = {os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.path.join(ROOT, "importer/meta/*.yaml"))}
+    for f in glob.glob(os.path.join(ROOT, "schemas/*.yaml")):
+        s = yaml.safe_load(open(f, encoding="utf-8"))
+        assert s["core"] == 2 and s["curation"]["status"] == "vorläufig", f
+        assert ki.lint_schema(s, metas) == [], f
+
+
+def test_schemas_auffrischen_laesst_objekte_unveraendert(tmp_path):
+    import json
+    import shutil
+    (tmp_path / "k").mkdir()
+    src = os.path.join(ROOT, "data/k/onio-gegner.json")
+    shutil.copy(src, tmp_path / "k" / "onio-gegner.json")
+    before = json.load(open(src, encoding="utf-8"))
+    ki.refresh_schemas(str(tmp_path), {"onio-gegner"})
+    after = json.load(open(tmp_path / "k" / "onio-gegner.json", encoding="utf-8"))
+    assert after["items"] == before["items"]
+    assert after["core"] == 2 and "groups" in after

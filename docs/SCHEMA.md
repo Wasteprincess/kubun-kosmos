@@ -1,4 +1,4 @@
-# Kubun-Schema-Format (Phase 0)
+# Kubun-Schema-Format (Phase 0, Kern v2)
 
 Ein Kubun ist eine Sammlung gleichartiger Objekte. Jedes Kubun hat eine Schema-Datei `schemas/<id>.yaml`.
 Meta-Kubuns (Genre, Ort, Thema, Lebewesen, Material) haben eine Datei `importer/meta/<id>.yaml`.
@@ -15,6 +15,12 @@ Meta-Kubuns (Genre, Ort, Thema, Lebewesen, Material) haben eine Datei `importer/
 | `subtitle`, `search` | Eigenschaften für Untertitel und Suche |
 | `center` | Startobjekt (Titel) |
 | `private: true` | Kubun wird mit `--skip-private` nicht erzeugt (für nie geteilte Daten) |
+| `core` | `2`: rechnet mit kubun-core v2 (Gower-Mittel, τ, Tversky) |
+| `curation` | wer die Standardwerte kuratiert hat, Status (`vorläufig`), Datum, Hinweis |
+| `groups` | Facettengruppen mit `label` und `weight`; die Gewichte summieren sich zu 1 |
+| `defaults.links` | Startwerte für Listen: `alpha`, `beta` (Tversky), `idf` (Seltenheit) |
+| `magnet.lambda` | Stärke der Magnete: Rang = d(z → b) + λ · Σ Stärke · (1 − Erfüllung) / Anzahl |
+| `serendipity` | Abstecher und Auswahl ums Zentrum: `detour_share`, `max_share`, `lambda_r`, `lambda_r_min`, `pool`, `rare_share`, `near_delta` |
 
 ## Eigenschaften (`properties`)
 
@@ -22,8 +28,12 @@ Meta-Kubuns (Genre, Ort, Thema, Lebewesen, Material) haben eine Datei `importer/
 | --- | --- |
 | `key`, `label`, `column` | interner Name, Anzeige, Spalte im Reader-Ergebnis |
 | `type` | Datentyp, siehe unten |
-| `weight` | 0 bis 3. 0 = wird angezeigt, aber nicht verglichen. Standard 1 |
-| `min`, `max` | Wertebereich für Zahlen und Range; normalisiert die Distanz (sonst aus den Daten) |
+| `weight` | 0 = wird angezeigt, aber nicht verglichen. Ohne `groups` (Kern v1-Stil) zählt der Wert als Gewicht |
+| `group`, `share` | Gruppe der Facette und Anteil am Gruppengewicht; ohne `share` teilen sich die übrigen Facetten den Rest gleichmäßig |
+| `tau` | Zahlen und Bereiche: Abstand, ab dem sich Werte deutlich verschieden anfühlen; Distanz 1 − e^(−\|a − b\| / τ). Fehlt τ, schlägt der Kern den Median der Abstände zum nächsten Nachbarn vor |
+| `alpha`, `beta`, `idf` | Listen: Abweichung von `defaults.links` |
+| `phrase` | Wortlaut für Abstecher („teilt nur die Regie“) |
+| `min`, `max` | Wertebereich für die Anzeige (normalisiert seit Kern v2 nicht mehr) |
 | `unit` | Einheit für die Anzeige |
 | `meta` | Link auf ein Meta-Kubun; Werte werden Meta-Objekte mit Rückverweisen |
 | `meta_parent`, `autocreate` | wohin neue Meta-Objekte gehängt werden, ob Neuanlage erlaubt ist |
@@ -31,7 +41,7 @@ Meta-Kubuns (Genre, Ort, Thema, Lebewesen, Material) haben eine Datei `importer/
 | `order` | bei `enum`: Reihenfolge, macht das Enum geordnet (Zwerg < mittel < Riese) |
 | `true_values`, `false_values`, `label_true`, `label_false` | bei `bool` |
 | `empty` | leere Werte: `dim` (ausgegraut zeigen, Standard), `hide` (Zeile ausblenden) |
-| `missing` | Distanz bei fehlendem Wert: Zahl (Standard 0,5) oder `skip` (zählt für das Paar nicht) |
+| `missing` | nur Kern v1; seit v2 fallen fehlende Werte immer aus Zähler und Nenner (Gower), die Abdeckung zeigt „wenig Daten“ |
 | `empty_values` | Werte, die als leer gelten (z. B. Spielzeit 0) |
 | `provenance` | Herkunft, wenn Werte abgeleitet sind (wird in der Seitenleiste angezeigt) |
 
@@ -39,13 +49,13 @@ Meta-Kubuns (Genre, Ort, Thema, Lebewesen, Material) haben eine Datei `importer/
 
 | Typ | Distanz (0 bis 1) | Bedingungen |
 | --- | --- | --- |
-| `int`, `float` | Betrag der Differenz / (max − min) | < > = ≠ ≈ |
-| `range` | halb Abstand der Mittelpunkte, halb fehlende Überlappung | ≈ (Wert liegt im Bereich) |
+| `int`, `float` | 1 − e^(−\|a − b\| / τ) | < > = ≠ ≈ (≈ abgestuft über τ) |
+| `range` | überlappend: halbe Jaccard-Distanz; getrennt: 0,5 plus Randabstand über τ | ≈ (im Bereich 1, außerhalb über τ) |
 | `enum` | gleich 0, sonst 1; mit `order` Abstand der Stufen | = ≠ |
 | `bool` | gleich 0, sonst 1 | = ≠ |
-| `string` | 1 − Ratcliff/Obershelp | – |
+| `string` | wird nicht verglichen (Ratcliff/Obershelp nur für die Suche) | – |
 | `text` | wird nie verglichen, nur angezeigt | – |
-| `links` | 1 − Überlappung (siehe Algorithmus) | ✓ ✕ |
+| `links` | 1 − gerichteter Tversky-Index mit Seltenheit (siehe Algorithmus) | ✓ ✕ |
 | `kubunlink` | wie `links`, Werte zeigen auf Objekte eines anderen Kubuns (`kubun/id`) | ✓ ✕ |
 
 ## Regeln für neue Datensätze (aus Abschnitt 5 des Kosmos-Dokuments)
@@ -56,15 +66,20 @@ Meta-Kubuns (Genre, Ort, Thema, Lebewesen, Material) haben eine Datei `importer/
 - **KubunLink** legt den Typ verlinkter Einträge fest (`target`), z. B. Villager → Gott.
 - **Range** für Zeiträume und Spannen (z. B. Zeichnung von/bis, Alter von/bis).
 
-## Algorithmus-Erweiterung (core/kubun-core.js)
+## Algorithmus (core/kubun-core.js, v2)
 
-Für Listen gilt: `dir(A→B) = Σ w(a) · max_b s(a,b) / Σ w(a)`, Ähnlichkeit = `max(dir(A→B), dir(B→A))`.
+Gleiche Datei wie im Repo kubun-demonstrator. Grundlage: Konzept „Kubun Ähnlichkeitsalgorithmus Konzept v1“ (Drive, Ordner KUBUN).
 
-- Ohne Schalter (`s` exakt, `w = 1`) ist das genau der Überlappungskoeffizient |A∩B| / min(|A|,|B|) aus R. Martins MA. Ein Regressionstest prüft das auf allen Filmpaaren gegen den Demonstrator-Kern.
-- **Weiche Überlappung** (`soft`): `s(a,b)` kommt aus dem Meta-Kubun (Hierarchie: Eltern/Kind 0,7, Geschwister 0,6, Cousins 0,3; dazu Ko-Vorkommen). Krimi ist Thriller näher als Komödie.
-- **Seltenheit** (`idf`): `w(x) = ln((N+1)/(df(x)+1)) + 1` je Eigenschaft im Kubun. Ein gemeinsamer seltener Wert zählt mehr als „Drama“.
-- Beide Schalter sind in der App unter Einstellungen › Ähnlichkeit abschaltbar. Option `direction: 'mean'` nimmt den Mittelwert beider Richtungen.
-- Begrenzte Tiefe: Meta-Ähnlichkeiten werden vorab im Importer berechnet (eine Ebene Hierarchie plus Ko-Vorkommen), nicht rekursiv zur Laufzeit.
+- **Gower-Mittel:** d(a, b) = Σ w_f · δ_f / Σ w_f über die Facetten, die bei beiden belegt sind. Gewicht w_f = Gruppengewicht × Anteil.
+- **Listen:** gerichteter Tversky-Index S(A → B) = f(A∩B) / (f(A∩B) + α · f(A∖B) + β · f(B∖A)), α = 0,8, β = 0,2; f summiert ln(N / n_x). Die Karte nimmt das Mittel beider Richtungen.
+- **Weiche Treffer** (Einstellungen › Ähnlichkeit): ein Wert zählt mit max s(x, y) aus dem Meta-Kubun als gemeinsam, der Rest als fehlend bzw. zusätzlich. Abschaltbar; ohne Meta-Kubun nur exakte Treffer.
+- **Seltenheit (IDF)** je Liste, in der App abschaltbar.
+- **Magnete** abgestuft über den Erfüllungsgrad, Stärken 1 bis 3.
+- **Transparenz:** `explain` (drei größte Anteile an der Nähe), `skeleton` (alle Facetten mit w, τ, δ, Anteil).
+- **Auswahl ums Zentrum:** `curate` mit MMR gegen Klone und Abstechern (seltener gemeinsamer Wert oder sehr nahe Einzelwert-Facette, aber außerhalb der pool · k nächsten). Regler „Abenteuerlust“ über `adventure(t)`.
+- **Zwillinge:** Weil leere Facetten herausfallen, sind lückenhafte Einträge oft rechnerisch identisch (HEYA, Müll AG). Die App versetzt sie leicht und rechnet den Maßstab über den nächsten nicht identischen Nachbarn.
+
+Schemas ändern ohne Rohdaten: `python importer/kosmos_import.py schemas` schreibt nur den Schema-Teil von `data/k/*.json` neu (Objekte bleiben gleich). Neue Spalten brauchen weiter `build`.
 
 ## Meta-Kubun-Dateien
 

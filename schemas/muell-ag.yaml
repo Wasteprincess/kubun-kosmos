@@ -9,12 +9,30 @@ id_column: id
 title: name
 subtitle: [bin, material]
 search: [name]
+# ---- kubun-core v2 (Konzept „Kubun Ähnlichkeitsalgorithmus Konzept v1“, Abschnitte 3 und 5) ----
+# Gewichte je Facettengruppe (Summe 1); „share“ verteilt das Gruppengewicht auf die Spalten (ohne share: gleichmäßig).
+# tau: Abstand, ab dem sich zwei Zahlen deutlich verschieden anfühlen (Distanz 1 − e^(−|a−b|/tau)); min/max dienen nur noch der Anzeige.
+# phrase: Wortlaut für Abstecher („teilt nur die Regie“). weight: 0 heißt weiterhin: anzeigen, nicht vergleichen.
+core: 2
+curation:
+  by: Greta Hoffmann (Zuarbeit Claude)
+  status: vorläufig
+  date: 2026-12-05
+  note: "aus den bisherigen Einzelgewichten abgeleitet (Gruppengewicht = Summe der Gewichte / Gesamtsumme)"
+groups:
+  entsorgung: {label: Entsorgung, weight: 0.43}
+  material: {label: Material, weight: 0.29}
+  staedte: {label: Städte, weight: 0.28}
+defaults:
+  links: {alpha: 0.8, beta: 0.2, idf: true}
+magnet: {lambda: 0.5}
+serendipity: {detour_share: 0.10, max_share: 0.30, lambda_r: 0.8, lambda_r_min: 0.4, pool: 4, rare_share: 0.05, near_delta: 0.1, status: vorläufig}
 properties:
-  - {key: bin, label: Tonne (neutral), column: bin, type: enum, weight: 2}
-  - {key: other_bins, label: Andere Tonnen, column: other_bins, type: links, weight: 1, empty: dim}
-  - {key: material, label: Material, column: material, type: links, meta: material, weight: 2, provenance: abgeleitet}
-  - {key: agreement, label: Einigkeit der Städte, column: agreement, type: float, unit: '%', min: 0, max: 100, weight: 1}
-  - {key: deviating, label: Abweichende Städte, column: deviating, type: links, meta: ort, weight: 1, empty: dim}
+  - {key: bin, label: Tonne (neutral), column: bin, type: enum, group: entsorgung, share: 0.67, phrase: die Tonne}
+  - {key: other_bins, label: Andere Tonnen, column: other_bins, type: links, empty: dim, group: entsorgung, share: 0.33, phrase: die anderen Tonnen}
+  - {key: material, label: Material, column: material, type: links, meta: material, provenance: abgeleitet, group: material, phrase: das Material}
+  - {key: agreement, label: Einigkeit der Städte, column: agreement, type: float, unit: '%', min: 0, max: 100, group: staedte, share: 0.5, tau: 20, phrase: die Einigkeit}
+  - {key: deviating, label: Abweichende Städte, column: deviating, type: links, meta: ort, empty: dim, group: staedte, share: 0.5, phrase: die abweichenden Städte}
   - {key: cities, label: Städte gesamt, column: cities, type: int, min: 0, max: 18, weight: 0}
 sections:
   - {id: bin, label: Entsorgung, keys: [bin, other_bins, agreement, deviating, cities]}

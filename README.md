@@ -22,7 +22,8 @@ Meta-Kubuns: Genre (46), Ort (89, Kontinent bis Stadt), Thema (298), Lebewesen (
 - **Kosmos** (oben links): Kubun oder Meta-Kubun wählen. Die Breadcrumb zeigt den Weg zurück.
 - Wert in der Seitenleiste antippen: gewichten, filtern oder über das Meta-Objekt springen (grüner Knopf, mit Zählern je Kubun).
 - Im Meta-Kubun zeigt die Seitenleiste alle **Rückverweise**; ein Klick springt in das andere Kubun.
-- Einstellungen › Ähnlichkeit: weiche Überlappung und Seltenheit (IDF) an- und abschalten.
+- Einstellungen › Ähnlichkeit: weiche Treffer über Meta-Kubuns und Seltenheit (IDF) an- und abschalten.
+- Ähnlichkeit rechnet seit Dezember 2026 mit **kubun-core v2** (derselbe Kern wie im Demonstrator): Facettengruppen, Schwellen τ, gerichteter Tversky-Index, fehlende Werte fallen heraus. Die Gruppengewichte sind vorläufig und aus den bisherigen Einzelgewichten abgeleitet (Filme: freigegebene Startwerte). Details: `docs/SCHEMA.md`.
 - Gewichte, Filter, Himmelsrichtungen, Ghost, Mutant, „Was gefällt dir daran?“ und „Deine Spuren“ wie im Demonstrator.
 
 **Datenschutz:** Interaktionsdaten bleiben in deinem Browser (localStorage). Es wird nichts gesendet. Serverseitige Speicherung erst mit Einwilligung und EU-Hosting (Phase 1, siehe `docs/PHASE1.md`).
@@ -45,6 +46,7 @@ db/, api/                        Phase 1: PostgreSQL-Schema und TypeScript-API (
 pip install pyyaml openpyxl
 python importer/kosmos_import.py fetch --raw ../raw --creds service-account.json   # liest Drive (nur Lesen)
 python importer/kosmos_import.py build --raw ../raw                                 # schreibt data/
+python importer/kosmos_import.py schemas                                            # nur Schemas neu (ohne Rohdaten)
 npm test
 ```
 

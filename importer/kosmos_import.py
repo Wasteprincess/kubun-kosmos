@@ -179,12 +179,82 @@ def lint_schema(s, metas):
             probs.append(f"{s['id']}.{p['key']}: Meta-Kubun {p['meta']} fehlt")
         if p["type"] == "kubunlink" and not p.get("target"):
             probs.append(f"{s['id']}.{p['key']}: kubunlink ohne target")
+        if s.get("groups") and p.get("weight", 1) > 0 and p["type"] not in ("text", "string") and p.get("group") not in s["groups"]:
+            probs.append(f"{s['id']}.{p['key']}: Gruppe {p.get('group')} fehlt in groups")
+    probs += lint_groups(s)
     keys = {p["key"] for p in s["properties"]}
     for sec in s.get("sections", []):
         for k in sec["keys"]:
             if k not in keys:
                 probs.append(f"{s['id']}: Abschnitt {sec['id']} nennt unbekannte Eigenschaft {k}")
     return probs
+
+
+def lint_groups(s):
+    """kubun-core v2: Gruppengewichte summieren sich zu 1, Anteile je Gruppe höchstens 1."""
+    probs = []
+    g = s.get("groups")
+    if not g:
+        return probs
+    tot = sum(x["weight"] for x in g.values())
+    if abs(tot - 1) > 1e-6:
+        probs.append(f"{s['id']}: Gruppengewichte ergeben {tot:.3f} statt 1")
+    for gid in g:
+        shares = [p["share"] for p in s["properties"] if p.get("group") == gid and "share" in p]
+        if sum(shares) > 1 + 1e-6:
+            probs.append(f"{s['id']}: Anteile in Gruppe {gid} ergeben {sum(shares):.3f} (> 1)")
+        if not any(p.get("group") == gid for p in s["properties"]):
+            probs.append(f"{s['id']}: Gruppe {gid} hat keine Facette")
+    return probs
+
+
+V2_FIELDS = ["core", "curation", "groups", "defaults", "magnet", "serendipity"]
+
+
+def schema_fields(s):
+    """Schema-Teil einer Kubun-Datei (data/k/<id>.json), ohne die Objekte."""
+    d = {
+        "id": s["id"], "label": s["label"], "itemLabel": s.get("item_label", "Eintrag"), "group": s.get("group"),
+        "note": s.get("note"), "subtitle": s.get("subtitle", []), "search": s.get("search", ["title"]),
+        "center": s.get("center"),
+        "schema": [public_prop(p) for p in s["properties"]],
+        "sections": s.get("sections", []), "regions": s.get("regions"), "poles": s.get("poles", {}),
+    }
+    for k in V2_FIELDS:
+        if k in s:
+            d[k] = json.loads(json.dumps(s[k], default=str))
+    return d
+
+
+def refresh_schemas(out, only=None):
+    """Schreibt nur den Schema-Teil der vorhandenen data/k/*.json neu (ohne Rohdaten aus dem Drive).
+    Für Änderungen an Gewichten, Gruppen, tau und Beschriftungen; neue Spalten brauchen weiter „build“."""
+    metas = {os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.path.join(ROOT, "importer/meta/*.yaml"))}
+    problems = []
+    for f in sorted(glob.glob(os.path.join(ROOT, "schemas/*.yaml"))):
+        s = yaml.safe_load(open(f, encoding="utf-8"))
+        if only and s["id"] not in only:
+            continue
+        target = os.path.join(out, "k", s["id"] + ".json")
+        if not os.path.exists(target):
+            print(f"  {s['id']}: keine Daten, übersprungen (erst build)")
+            continue
+        problems += lint_schema(s, metas)
+        doc = json.load(open(target, encoding="utf-8"))
+        old_keys = [p["key"] for p in doc["schema"]]
+        new = schema_fields(s)
+        if [p["key"] for p in new["schema"]] != old_keys:
+            raise SystemExit(f"{s['id']}: Spalten haben sich geändert, bitte „build“ mit Rohdaten")
+        for k in V2_FIELDS:
+            doc.pop(k, None)
+        items = doc.pop("items")
+        doc.update(new)
+        doc["items"] = items
+        json.dump(doc, open(target, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        print(f"  {s['id']}: Schema aufgefrischt ({len(items)} Objekte unverändert)")
+    for p in problems:
+        print("  Hinweis:", p)
+    return problems
 
 
 # ------------------------------------------------------------------ Build
@@ -245,14 +315,7 @@ def build(raw, out, only=None, skip_private=False):
     index = {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "kubuns": [], "metas": []}
     for kid, k in kubuns.items():
         s = k["schema"]
-        doc = {
-            "id": kid, "label": s["label"], "itemLabel": s.get("item_label", "Eintrag"), "group": s.get("group"),
-            "note": s.get("note"), "subtitle": s.get("subtitle", []), "search": s.get("search", ["title"]),
-            "center": s.get("center"),
-            "schema": [public_prop(p) for p in s["properties"]],
-            "sections": s.get("sections", []), "regions": s.get("regions"), "poles": s.get("poles", {}),
-            "items": k["items"],
-        }
+        doc = {**schema_fields(s), "items": k["items"]}
         json.dump(doc, open(os.path.join(out, "k", kid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         index["kubuns"].append({"id": kid, "label": s["label"], "itemLabel": doc["itemLabel"], "group": s.get("group"),
                                 "count": len(k["items"]), "metas": sorted({p["meta"] for p in s["properties"] if p.get("meta")})})
@@ -296,7 +359,9 @@ def build(raw, out, only=None, skip_private=False):
 
 def public_prop(p):
     keep = ["key", "label", "type", "unit", "min", "max", "weight", "meta", "target", "empty", "order", "label_true",
-            "label_false", "provenance"]
+            "label_false", "provenance", "empty_values",
+            # kubun-core v2
+            "group", "share", "tau", "alpha", "beta", "idf", "phrase"]
     d = {k: p[k] for k in keep if k in p}
     d["compare"] = p.get("weight", 1) > 0 and p["type"] != "text"
     return d
@@ -421,7 +486,7 @@ def fetch(raw, creds):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["build", "fetch"])
+    ap.add_argument("cmd", choices=["build", "fetch", "schemas"])
     ap.add_argument("--raw", default=os.path.join(ROOT, "..", "raw"))
     ap.add_argument("--out", default=os.path.join(ROOT, "data"))
     ap.add_argument("--only", default="")
@@ -430,5 +495,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.cmd == "fetch":
         fetch(a.raw, a.creds)
+    elif a.cmd == "schemas":
+        refresh_schemas(a.out, set(filter(None, a.only.split(","))))
     else:
         build(a.raw, a.out, set(filter(None, a.only.split(","))), a.skip_private)

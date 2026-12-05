@@ -18,7 +18,8 @@ export async function load(dataDir = dir) {
     const kubuns = kosmos.kubuns.map((k: any) => r(`k/${k.id}.json`));
     // 1. Kubuns (Meta zuerst, weil Eigenschaften auf sie verweisen)
     for (const m of metas) await c.query('insert into kubun(id,label,item_label,is_meta) values($1,$2,$3,true)', [m.kid, m.label, m.itemLabel]);
-    for (const k of kubuns) await c.query('insert into kubun(id,label,item_label,grp,config) values($1,$2,$3,$4,$5)', [k.id, k.label, k.itemLabel, k.group, { sections: k.sections, regions: k.regions, poles: k.poles, subtitle: k.subtitle, search: k.search, note: k.note, center: k.center }]);
+    for (const k of kubuns) await c.query('insert into kubun(id,label,item_label,grp,config) values($1,$2,$3,$4,$5)', [k.id, k.label, k.itemLabel, k.group, { sections: k.sections, regions: k.regions, poles: k.poles, subtitle: k.subtitle, search: k.search, note: k.note, center: k.center,
+      core: k.core, groups: k.groups, defaults: k.defaults, magnet: k.magnet, serendipity: k.serendipity, curation: k.curation }]);
     // 2. Meta-Objekte mit Hierarchie
     const oid = new Map<string, number>();   // 'kubun|ext' -> id
     const bare = (x: string) => x.slice(x.indexOf(':') + 1);   // 'genre:fantasy' -> 'fantasy'

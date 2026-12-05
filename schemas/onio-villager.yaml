@@ -9,27 +9,46 @@ id_column: nr
 title: title
 subtitle: [god, growth]
 search: [title, latin, god]
+# ---- kubun-core v2 (Konzept „Kubun Ähnlichkeitsalgorithmus Konzept v1“, Abschnitte 3 und 5) ----
+# Gewichte je Facettengruppe (Summe 1); „share“ verteilt das Gruppengewicht auf die Spalten (ohne share: gleichmäßig).
+# tau: Abstand, ab dem sich zwei Zahlen deutlich verschieden anfühlen (Distanz 1 − e^(−|a−b|/tau)); min/max dienen nur noch der Anzeige.
+# phrase: Wortlaut für Abstecher („teilt nur die Regie“). weight: 0 heißt weiterhin: anzeigen, nicht vergleichen.
+core: 2
+curation:
+  by: Greta Hoffmann (Zuarbeit Claude)
+  status: vorläufig
+  date: 2026-12-05
+  note: "aus den bisherigen Einzelgewichten abgeleitet (Gruppengewicht = Summe der Gewichte / Gesamtsumme)"
+groups:
+  pflanze: {label: Pflanze, weight: 0.37}
+  persoenlichkeit: {label: Persönlichkeit, weight: 0.37}
+  zugehoerigkeit: {label: Zugehörigkeit, weight: 0.21}
+  aussehen: {label: Aussehen, weight: 0.05}
+defaults:
+  links: {alpha: 0.8, beta: 0.2, idf: true}
+magnet: {lambda: 0.5}
+serendipity: {detour_share: 0.10, max_share: 0.30, lambda_r: 0.8, lambda_r_min: 0.4, pool: 4, rare_share: 0.05, near_delta: 0.1, status: vorläufig}
 properties:
-  - {key: plant, label: Pflanze, column: plant_meta, type: links, meta: lebewesen, weight: 1}
+  - {key: plant, label: Pflanze, column: plant_meta, type: links, meta: lebewesen, group: pflanze, phrase: die Pflanze}
   - {key: latin, label: Lateinischer Name, column: latin, type: string, weight: 0}
-  - {key: god, label: Gott, column: god, type: kubunlink, target: onio-goetter, match: code, weight: 1}
-  - {key: side, label: Seite, column: Seite, type: enum, weight: 1}
-  - {key: group, label: Gruppe, column: Gruppe, type: enum, weight: 1}
-  - {key: region, label: Region, column: region, type: links, meta: ort, weight: 1}
-  - {key: growth, label: Wuchsform, column: 'Wuchsform (Craft-Klasse)', type: enum, weight: 1}
-  - {key: head, label: Kopftyp, column: head, type: enum, weight: 1}
-  - {key: size, label: Größe, column: 'Größenklasse (Wuchsform-Facette)', type: enum, order: [Zwerg, mittel, Riese], weight: 1}
-  - {key: keywords, label: Schlagworte, column: keywords, type: links, weight: 1}
-  - {key: extraversion, label: Extraversion, column: Extraversion, type: int, min: 1, max: 5, weight: 1, section_hint: achsen}
-  - {key: agreeable, label: Verträglichkeit, column: Verträglichkeit, type: int, min: 1, max: 5, weight: 1}
-  - {key: conscientious, label: Gewissenhaftigkeit, column: Gewissenhaftigkeit, type: int, min: 1, max: 5, weight: 1}
-  - {key: sensitive, label: Empfindlichkeit, column: Empfindlichkeit, type: int, min: 1, max: 5, weight: 1}
-  - {key: openness, label: Offenheit, column: Offenheit, type: int, min: 1, max: 5, weight: 1}
-  - {key: pace, label: Tempo, column: Tempo, type: int, min: 1, max: 5, weight: 1}
-  - {key: defense, label: Wehrhaftigkeit, column: defense, type: enum, weight: 1}
-  - {key: pollination, label: Bestäubung, column: pollination, type: enum, weight: 1}
-  - {key: support, label: Braucht Halt, column: Stützbedarf, type: bool, true_values: [braucht Halt], false_values: [frei], label_true: ja, label_false: nein, weight: 1}
-  - {key: pests, label: Schädlinge, column: pests, type: links, meta: lebewesen, autocreate: false, weight: 1}
+  - {key: god, label: Gott, column: god, type: kubunlink, target: onio-goetter, match: code, group: zugehoerigkeit, phrase: den Gott}
+  - {key: side, label: Seite, column: Seite, type: enum, group: zugehoerigkeit, phrase: die Seite}
+  - {key: group, label: Gruppe, column: Gruppe, type: enum, group: zugehoerigkeit, phrase: die Gruppe}
+  - {key: region, label: Region, column: region, type: links, meta: ort, group: zugehoerigkeit, phrase: die Region}
+  - {key: growth, label: Wuchsform, column: 'Wuchsform (Craft-Klasse)', type: enum, group: pflanze, phrase: die Wuchsform}
+  - {key: head, label: Kopftyp, column: head, type: enum, group: aussehen, phrase: den Kopftyp}
+  - {key: size, label: Größe, column: 'Größenklasse (Wuchsform-Facette)', type: enum, order: [Zwerg, mittel, Riese], group: pflanze, phrase: die Größe}
+  - {key: keywords, label: Schlagworte, column: keywords, type: links, group: persoenlichkeit, phrase: die Schlagworte}
+  - {key: extraversion, label: Extraversion, column: Extraversion, type: int, min: 1, max: 5, section_hint: achsen, group: persoenlichkeit, tau: 1.5, phrase: die Extraversion}
+  - {key: agreeable, label: Verträglichkeit, column: Verträglichkeit, type: int, min: 1, max: 5, group: persoenlichkeit, tau: 1.5, phrase: die Verträglichkeit}
+  - {key: conscientious, label: Gewissenhaftigkeit, column: Gewissenhaftigkeit, type: int, min: 1, max: 5, group: persoenlichkeit, tau: 1.5, phrase: die Gewissenhaftigkeit}
+  - {key: sensitive, label: Empfindlichkeit, column: Empfindlichkeit, type: int, min: 1, max: 5, group: persoenlichkeit, tau: 1.5, phrase: die Empfindlichkeit}
+  - {key: openness, label: Offenheit, column: Offenheit, type: int, min: 1, max: 5, group: persoenlichkeit, tau: 1.5, phrase: die Offenheit}
+  - {key: pace, label: Tempo, column: Tempo, type: int, min: 1, max: 5, group: persoenlichkeit, tau: 1.5, phrase: das Tempo}
+  - {key: defense, label: Wehrhaftigkeit, column: defense, type: enum, group: pflanze, phrase: die Wehrhaftigkeit}
+  - {key: pollination, label: Bestäubung, column: pollination, type: enum, group: pflanze, phrase: die Bestäubung}
+  - {key: support, label: Braucht Halt, column: Stützbedarf, type: bool, true_values: [braucht Halt], false_values: [frei], label_true: ja, label_false: nein, group: pflanze, phrase: den Stützbedarf}
+  - {key: pests, label: Schädlinge, column: pests, type: links, meta: lebewesen, autocreate: false, group: pflanze, phrase: die Schädlinge}
   - {key: enemies, label: Gegner im Spiel, column: enemies, type: kubunlink, target: onio-gegner, match: id, weight: 0, provenance: abgeleitet}
   - {key: facet, label: Facette, column: facet, type: bool, label_true: Facette, label_false: Hauptfigur, weight: 0}
   - {key: funfact, label: Fun Fact, column: 'Fun Fact (Infobox, EN, max. 2 Sätze)', type: text, weight: 0}

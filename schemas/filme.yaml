@@ -11,16 +11,36 @@ subtitle: [year, runtime, directors]
 search: [title, directors, cast]
 center: Arrival
 note: "Testdaten aus dem Gedächtnis zusammengestellt und nicht geprüft."
+# ---- kubun-core v2 (Konzept „Kubun Ähnlichkeitsalgorithmus Konzept v1“, Abschnitte 3 und 5) ----
+# Gewichte je Facettengruppe (Summe 1); „share“ verteilt das Gruppengewicht auf die Spalten (ohne share: gleichmäßig).
+# tau: Abstand, ab dem sich zwei Zahlen deutlich verschieden anfühlen (Distanz 1 − e^(−|a−b|/tau)); min/max dienen nur noch der Anzeige.
+# phrase: Wortlaut für Abstecher („teilt nur die Regie“). weight: 0 heißt weiterhin: anzeigen, nicht vergleichen.
+core: 2
+curation:
+  by: Greta Hoffmann (Zuarbeit Claude)
+  status: vorläufig
+  date: 2026-12-05
+  note: "Startwerte aus Konzept 3.5, am 05.12.2026 von Greta als vorläufig freigegeben (wie im Demonstrator)"
+groups:
+  inhalt: {label: Inhalt, weight: 0.35}
+  personen: {label: Personen, weight: 0.25}
+  zeit: {label: Zeit, weight: 0.15}
+  herkunft: {label: Herkunft, weight: 0.15}
+  form: {label: Form, weight: 0.1}
+defaults:
+  links: {alpha: 0.8, beta: 0.2, idf: true}
+magnet: {lambda: 0.5}
+serendipity: {detour_share: 0.10, max_share: 0.30, lambda_r: 0.8, lambda_r_min: 0.4, pool: 4, rare_share: 0.05, near_delta: 0.1, status: vorläufig}
 properties:
-  - {key: year, label: Jahr, column: year, type: int, min: 1920, max: 2030, weight: 1}
-  - {key: runtime, label: Laufzeit, column: runtime, type: int, unit: min, min: 60, max: 240, weight: 1}
-  - {key: genres, label: Genres, column: genres, type: links, meta: genre, weight: 1}
-  - {key: tags, label: Themen, column: tags, type: links, meta: thema, weight: 1}
-  - {key: directors, label: Regie, column: directors, type: links, weight: 1}
-  - {key: cast, label: Besetzung, column: cast, type: links, weight: 1}
-  - {key: countries, label: Länder, column: countries, type: links, meta: ort, weight: 1}
-  - {key: language, label: Sprache, column: language, type: enum, weight: 1}
-  - {key: format, label: Format, column: format, type: enum, weight: 1}
+  - {key: year, label: Jahr, column: year, type: int, min: 1920, max: 2030, group: zeit, tau: 10, phrase: das Jahr}
+  - {key: runtime, label: Laufzeit, column: runtime, type: int, unit: min, min: 60, max: 240, group: form, share: 0.4, tau: 30, phrase: die Laufzeit}
+  - {key: genres, label: Genres, column: genres, type: links, meta: genre, group: inhalt, share: 0.4, phrase: die Genres}
+  - {key: tags, label: Themen, column: tags, type: links, meta: thema, group: inhalt, share: 0.6, phrase: die Themen}
+  - {key: directors, label: Regie, column: directors, type: links, group: personen, share: 0.6, phrase: die Regie}
+  - {key: cast, label: Besetzung, column: cast, type: links, group: personen, share: 0.4, phrase: die Besetzung}
+  - {key: countries, label: Länder, column: countries, type: links, meta: ort, group: herkunft, share: 0.7, phrase: die Länder}
+  - {key: language, label: Sprache, column: language, type: enum, group: herkunft, share: 0.3, phrase: die Sprache}
+  - {key: format, label: Format, column: format, type: enum, group: form, share: 0.6, phrase: das Format}
 sections:
   - {id: details, label: Details, keys: [genres, year, runtime, language, format, countries]}
   - {id: people, label: Personen, keys: [directors, cast]}

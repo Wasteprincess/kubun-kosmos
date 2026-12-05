@@ -12,16 +12,35 @@ title: title
 subtitle: [year, platform, publishers]
 search: [title, publishers]
 note: "Quelle: ludov GameXperience (Université de Montréal), Stand 2019. Spielweise und Perspektive aus den MobyGames-Genres."
+# ---- kubun-core v2 (Konzept „Kubun Ähnlichkeitsalgorithmus Konzept v1“, Abschnitte 3 und 5) ----
+# Gewichte je Facettengruppe (Summe 1); „share“ verteilt das Gruppengewicht auf die Spalten (ohne share: gleichmäßig).
+# tau: Abstand, ab dem sich zwei Zahlen deutlich verschieden anfühlen (Distanz 1 − e^(−|a−b|/tau)); min/max dienen nur noch der Anzeige.
+# phrase: Wortlaut für Abstecher („teilt nur die Regie“). weight: 0 heißt weiterhin: anzeigen, nicht vergleichen.
+core: 2
+curation:
+  by: Greta Hoffmann (Zuarbeit Claude)
+  status: vorläufig
+  date: 2026-12-05
+  note: "aus den bisherigen Einzelgewichten abgeleitet (Gruppengewicht = Summe der Gewichte / Gesamtsumme)"
+groups:
+  inhalt: {label: Inhalt, weight: 0.4}
+  form: {label: Form, weight: 0.3}
+  herkunft: {label: Herkunft, weight: 0.2}
+  zeit: {label: Zeit, weight: 0.1}
+defaults:
+  links: {alpha: 0.8, beta: 0.2, idf: true}
+magnet: {lambda: 0.5}
+serendipity: {detour_share: 0.10, max_share: 0.30, lambda_r: 0.8, lambda_r_min: 0.4, pool: 4, rare_share: 0.05, near_delta: 0.1, status: vorläufig}
 properties:
-  - {key: year, label: Jahr, column: year, type: int, min: 1975, max: 2020, weight: 1}
-  - {key: playtime, label: Spielzeit, column: averagePlaytime, type: int, unit: min, min: 0, max: 1500, weight: 1, empty_values: [0]}
-  - {key: genres, label: Genres, column: genres, type: links, meta: genre, weight: 2}
-  - {key: setting, label: Schauplatz, column: setting, type: links, meta: ort, weight: 1, empty: hide}
-  - {key: style, label: Spielweise, column: style, type: links, weight: 1}
-  - {key: platform, label: Plattform, column: platform, type: enum, weight: 1}
-  - {key: publishers, label: Publisher, column: publishers, type: links, weight: 1}
-  - {key: country, label: Land, column: country, type: links, meta: ort, weight: 1}
-  - {key: players, label: Spielmodus, column: players, type: links, weight: 1}
+  - {key: year, label: Jahr, column: year, type: int, min: 1975, max: 2020, group: zeit, tau: 5, phrase: das Jahr}
+  - {key: playtime, label: Spielzeit, column: averagePlaytime, type: int, unit: min, min: 0, max: 1500, empty_values: [0], group: form, tau: 600, phrase: die Spielzeit}
+  - {key: genres, label: Genres, column: genres, type: links, meta: genre, group: inhalt, share: 0.5, phrase: die Genres}
+  - {key: setting, label: Schauplatz, column: setting, type: links, meta: ort, empty: hide, group: inhalt, share: 0.25, phrase: den Schauplatz}
+  - {key: style, label: Spielweise, column: style, type: links, group: inhalt, share: 0.25, phrase: die Spielweise}
+  - {key: platform, label: Plattform, column: platform, type: enum, group: form, phrase: die Plattform}
+  - {key: publishers, label: Publisher, column: publishers, type: links, group: herkunft, share: 0.5, phrase: den Publisher}
+  - {key: country, label: Land, column: country, type: links, meta: ort, group: herkunft, share: 0.5, phrase: das Land}
+  - {key: players, label: Spielmodus, column: players, type: links, group: form, phrase: den Spielmodus}
   - {key: selection, label: Auswahlkriterium, column: selection, type: enum, weight: 0}
 sections:
   - {id: details, label: Details, keys: [genres, year, playtime, platform, players]}

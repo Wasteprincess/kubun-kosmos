@@ -53,7 +53,11 @@ async function kubunFor(id: string, soft: boolean, idf: boolean) {
   const schema = props.map(p => ({ key: p.key, label: p.label, type: p.type, weight: p.weight, meta: p.meta_kubun ? p.meta_kubun.slice(5) : undefined, ...p.config,
     compare: p.weight > 0 && p.type !== 'text' }));
   const simFn = Core.metaSim(docs);
-  const kb = Core.createKubun(items, schema, { soft, idf, sim: (k: string) => (schema.find(s => s.key === k)?.meta ? simFn : null) });
+  // kubun-core v2: Gruppen, τ und Tversky-Parameter liegen in kubun.config (siehe load.ts)
+  const [cfg] = await q('select config from kubun where id=$1', [id]);
+  const c2 = (cfg && cfg.config) || {};
+  const coreSchema = { core: c2.core || 1, properties: schema, groups: c2.groups || null, defaults: c2.defaults || {}, magnet: c2.magnet || {}, serendipity: c2.serendipity || {} };
+  const kb = Core.createKubun(items, coreSchema, { soft, idf, sim: (k: string) => (schema.find(s => s.key === k)?.meta ? simFn : null) });
   cache.set(key, kb);
   return kb;
 }

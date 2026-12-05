@@ -1,15 +1,26 @@
-/* Kubun core – Ähnlichkeit, Gewichte und Filter
- * Nachbau nach R. Martin, Masterarbeit KIT 2019 (Kap. 3.3.3 bis 3.3.7), erweitert für den Kubun-Kosmos:
- *   - Eigenschafts-Gewichte aus dem Schema (weight 0 bis 3; 0 = wird nicht verglichen)
- *   - Datentypen int, float, range, enum (optional geordnet), bool, string, text, links, kubunlink
- *   - weiche Überlappung über Meta-Kubuns (opts.soft) und Seltenheitsgewicht IDF (opts.idf), beide abschaltbar
- * Sind soft und idf aus und alle Gewichte 1, rechnet der Kern exakt wie der Demonstrator (siehe tests/).
- * Reine Funktionen ohne DOM. Läuft im Browser (window.KubunCore) und in Node (module.exports).
+/* kubun-core v2 – Ähnlichkeit und Magnete für Kubun
+ * Konzept: "Kubun Ähnlichkeitsalgorithmus Konzept v1" (Greta Hoffmann, 05.12.2026), Abschnitte 3.1 bis 3.6.
+ * Vorgänger: Re-Implementierung nach R. Martin, Masterarbeit KIT 2019, Kap. 3.3.
+ *
+ *  - Gower-Mittel über die Facetten, die bei beiden Einträgen belegt sind (Gower 1971)
+ *  - fehlende Werte fallen aus Zähler und Nenner; Abdeckung c(a, b) zeigt, wie viel Gewicht verglichen wurde
+ *  - Zahlen und Daten: 1 − e^(−|a − b| / τ) statt Min-Max
+ *  - Listen: gerichteter Tversky-Index (Tversky 1977), Zentrum als Bezugspunkt, Seltenheitsgewicht ln(N / n_x)
+ *  - Karte: symmetrische Fassung ½ · (d(a → b) + d(b → a))
+ *  - Magnete abgestuft: score = d(z → b) + λ · Σ stärke_c · (1 − sat_c(b)) / |C|
+ *  - weiche Treffer über ein Meta-Kubun (opts.sim, Abschnitt 4), nur wenn eine Ähnlichkeitstabelle übergeben wird
+ *  - Begründung je Eintrag (drei größte Anteile) und Skelett-Ansicht (Abschnitt 6)
+ *  - Auswahl ums Zentrum nach Maximal Marginal Relevance (Carbonell und Goldstein 1998) und
+ *    Abstecher am Kartenrand, beides über den Regler „Abenteuerlust“ (Abschnitt 5)
+ *
+ * Reine Funktionen, kein DOM. Läuft im Browser (window.KubunCore) und in Node (module.exports).
  */
 (function (root) {
   'use strict';
 
-  // ---------- Ratcliff/Obershelp (Gestalt Pattern Matching) -> Ähnlichkeit 0..1 ----------
+  const VERSION = 2;
+
+  // ---------- Ratcliff/Obershelp (nur noch für die Suche, nicht für die Ähnlichkeit) ----------
   function lcs(a, b) {
     let best = 0, ai = 0, bi = 0;
     const prev = new Array(b.length + 1).fill(0);
@@ -30,7 +41,8 @@
     if (!a.length || !b.length) return 0;
     const m = lcs(a, b);
     if (m.len === 0) return 0;
-    return m.len + matches(a.slice(0, m.ai), b.slice(0, m.bi)) + matches(a.slice(m.ai + m.len), b.slice(m.bi + m.len));
+    return m.len + matches(a.slice(0, m.ai), b.slice(0, m.bi)) +
+      matches(a.slice(m.ai + m.len), b.slice(m.bi + m.len));
   }
   function ratcliff(a, b) {
     a = String(a).toLowerCase(); b = String(b).toLowerCase();
@@ -38,187 +50,364 @@
     return (2 * matches(a, b)) / (a.length + b.length);
   }
 
-  // ---------- Listen-Überlappung ----------
-  // Allgemeine Form: dir(A→B) = Σ_a w(a)·max_b s(a,b) / Σ_a w(a); Ähnlichkeit = max(dir(A→B), dir(B→A)).
-  // Mit s = exakt und w = 1 ist das genau der Überlappungskoeffizient |A∩B| / min(|A|,|B|) aus der MA.
-  // direction 'mean' nimmt stattdessen den Mittelwert beider Richtungen (strenger bei ungleich langen Listen).
-  function listSimilarity(a, b, sim, w, direction) {
-    if (!a.length || !b.length) return 0;
-    const dir = (x, y) => {
-      let num = 0, den = 0;
-      for (const u of x) {
-        const wu = w ? w(u) : 1; let best = 0;
-        for (const v of y) {
-          const s = u === v ? 1 : (sim ? (sim(u, v) || 0) : 0);
-          if (s > best) { best = s; if (best === 1) break; }
-        }
-        num += wu * best; den += wu;
-      }
-      return den ? num / den : 0;
+  // ---------- Bausteine ----------
+  const NUMERIC = { int: true, float: true };
+  const COMPARABLE = { int: true, float: true, range: true, enum: true, bool: true, links: true, kubunlink: true };
+
+  // τ-Kern: 0 bei gleichen Werten, 1 − 1/e bei einem Abstand von τ
+  function kernel(diff, tau) { return 1 - Math.exp(-Math.abs(diff) / tau); }
+
+  // Gerichteter Tversky-Index S(A → B), f summiert Gewichte der Werte.
+  // sim (optional): Ähnlichkeit zweier Werte aus dem Meta-Kubun. Ein Wert zählt dann mit max s als gemeinsam,
+  // der Rest als fehlend bzw. zusätzlich (Konzept 4). Ohne sim nur exakte Treffer.
+  function tversky(A, B, alpha, beta, f, sim) {
+    const setB = new Set(B), setA = new Set(A);
+    const best = (x, other, otherSet) => {
+      if (otherSet.has(x)) return 1;
+      if (!sim) return 0;
+      let m = 0; for (const y of other) { const v = sim(x, y) || 0; if (v > m) m = v; }
+      return Math.min(1, Math.max(0, m));
     };
-    const ab = dir(a, b), ba = dir(b, a);
-    return direction === 'mean' ? (ab + ba) / 2 : Math.max(ab, ba);
-  }
-  // Exakte Variante des Demonstrators (für den Regressionstest und als schneller Pfad)
-  function overlapExact(a, b) {
-    const s = new Set(a); let n = 0; for (const x of b) if (s.has(x)) n++;
-    return n / Math.min(a.length, b.length);
-  }
-
-  const TYPES = {
-    int:       { ordered: true,  ops: ['≈', '≤', '≥', '='] },
-    float:     { ordered: true,  ops: ['≈', '≤', '≥', '='] },
-    range:     { ordered: true,  ops: ['≈'] },
-    enum:      { ordered: false, ops: ['=', '≠'] },
-    bool:      { ordered: false, ops: ['=', '≠'] },
-    string:    { ordered: false, ops: [] },
-    text:      { ordered: false, ops: [] },
-    links:     { ordered: false, ops: ['=', '≠'] },
-    kubunlink: { ordered: false, ops: ['=', '≠'] }
-  };
-
-  const MISSING = 0.5; // MA: fehlender Wert -> statische Distanz 0,5
-
-  function isMissing(type, v) {
-    if (v === null || v === undefined || v === '') return true;
-    if (type === 'links' || type === 'kubunlink') return !Array.isArray(v) || v.length === 0;
-    if (type === 'int' || type === 'float') return typeof v !== 'number' || Number.isNaN(v);
-    if (type === 'range') return !Array.isArray(v) || typeof v[0] !== 'number';
-    return false;
+    let inter = 0, onlyA = 0, onlyB = 0, nInter = 0;
+    for (const x of setA) { const m = best(x, setB, setB), w = f(x); inter += w * m; onlyA += w * (1 - m); if (m > 0) nInter++; }
+    for (const y of setB) { const m = best(y, setA, setA); onlyB += f(y) * (1 - m); }
+    const den = inter + alpha * onlyA + beta * onlyB;
+    if (den <= 0) return nInter > 0 ? 1 : 0; // nur Werte ohne Informationsgehalt
+    return inter / den;
   }
 
-  // ---------- Kubun-Instanz ----------
-  // schema: [{key, label, type, compare, weight?, min?, max?, order?, missing?}]
-  // opts:   {soft:false, idf:false, sim:(key)=>((a,b)=>0..1)|null, direction:'max'|'mean', legacyInt:false}
-  function createKubun(items, schema, opts) {
-    opts = Object.assign({ soft: false, idf: false, sim: null, direction: 'max', legacyInt: false }, opts || {});
-    const range = {}, lo = {};
-    for (const p of schema) {
-      if (p.type === 'int' || p.type === 'float' || p.type === 'range') {
-        let mn = Infinity, mx = -Infinity;
-        for (const it of items) {
-          const v = it[p.key]; if (isMissing(p.type, v)) continue;
-          if (opts.legacyInt && p.type === 'int' && !(v > 0)) continue;
-          const vs = p.type === 'range' ? v : [v];
-          for (const x of vs) if (typeof x === 'number') { mn = Math.min(mn, x); mx = Math.max(mx, x); }
+  // Startwert für τ, wenn das Schema keinen nennt: Median der Abstände zum nächsten Nachbarn (Konzept 3.2)
+  function suggestTau(values) {
+    const u = [...new Set(values.filter(v => typeof v === 'number' && isFinite(v)))].sort((a, b) => a - b);
+    if (u.length < 2) return 1;
+    const nn = u.map((v, i) => Math.min(i > 0 ? v - u[i - 1] : Infinity, i < u.length - 1 ? u[i + 1] - v : Infinity));
+    nn.sort((a, b) => a - b);
+    return nn[Math.floor(nn.length / 2)] || 1;
+  }
+
+  // Schema normalisieren: Objekt im kubun-kosmos-Format (properties, groups) oder alte Liste [{key, type, compare}]
+  function normaliseSchema(schema) {
+    if (Array.isArray(schema)) {
+      return { core: 1, serendipity: {}, properties: schema.map(p => p.compare === undefined ? p : Object.assign({}, p, { weight: p.compare ? (p.weight != null ? p.weight : 1) : 0 })), groups: null, defaults: {}, magnet: {} };
+    }
+    return Object.assign({ groups: null, defaults: {}, magnet: {}, serendipity: {} }, schema);
+  }
+
+  // ---------- Kubun ----------
+  // opts (für kubun-kosmos): {sim: key => ((a, b) => 0..1) | null, soft: true|false, idf: true|false}
+  //   sim/soft: weiche Treffer über Meta-Kubuns; idf: false schaltet das Seltenheitsgewicht für alle Listen ab
+  function createKubun(items, schemaIn, opts) {
+    opts = Object.assign({ sim: null, soft: true, idf: true }, opts || {});
+    const schema = normaliseSchema(schemaIn);
+    const props = schema.properties;
+    const groups = schema.groups;
+    const linkDefaults = Object.assign({ alpha: 0.8, beta: 0.2, idf: true }, (schema.defaults || {}).links);
+    const LAMBDA = (schema.magnet && schema.magnet.lambda != null) ? schema.magnet.lambda : 0.5;
+    const N = Math.max(1, items.length);
+
+    function isMissing(p, v) {
+      if (v === null || v === undefined || v === '') return true;
+      if (p.empty_values && p.empty_values.some(e => e === v)) return true;
+      if (p.type === 'links' || p.type === 'kubunlink') return !Array.isArray(v) || v.length === 0;
+      if (NUMERIC[p.type]) return typeof v !== 'number' || !isFinite(v); // 0 ist ein gültiger Wert
+      if (p.type === 'range') return !Array.isArray(v) || v.length !== 2 || v.some(x => typeof x !== 'number' || !isFinite(x));
+      return false;
+    }
+
+    // Gewichte: Gruppe × Anteil. Fehlt "share", teilen sich die übrigen Facetten den Rest der Gruppe gleichmäßig.
+    const facets = [];
+    for (const p of props) {
+      if (!COMPARABLE[p.type] || p.weight === 0 || p.compare === false) continue;
+      facets.push(Object.assign({}, p));
+    }
+    if (groups) {
+      for (const g of Object.keys(groups)) {
+        const mem = facets.filter(f => f.group === g);
+        const fixed = mem.filter(f => f.share != null).reduce((s, f) => s + f.share, 0);
+        const free = mem.filter(f => f.share == null);
+        for (const f of mem) f.w = groups[g].weight * (f.share != null ? f.share : Math.max(0, 1 - fixed) / free.length);
+      }
+      for (const f of facets) if (f.w == null) throw new Error('Kubun-Schema: Facette "' + f.key + '" hat keine gültige Gruppe');
+    } else for (const f of facets) f.w = f.weight != null ? f.weight : 1;
+    const W_ALL = facets.reduce((s, f) => s + f.w, 0) || 1;
+
+    // Parameter je Facette: τ, Tversky, Seltenheit
+    for (const f of facets) {
+      if (NUMERIC[f.type] || f.type === 'range') {
+        if (!(f.tau > 0)) {
+          const vals = [];
+          for (const it of items) { const v = it[f.key]; if (!isMissing(f, v)) { if (f.type === 'range') vals.push(v[0], v[1]); else vals.push(v); } }
+          f.tau = suggestTau(vals); f.tauSuggested = true;
         }
-        // Schema-Min/Max geht vor (offener Schema-Punkt: Min/Max im Schema speichern)
-        if (typeof p.min === 'number' && !opts.legacyInt) mn = Math.min(mn, p.min);
-        if (typeof p.max === 'number' && !opts.legacyInt) mx = Math.max(mx, p.max);
-        range[p.key] = Math.max(1e-9, mx - mn); lo[p.key] = mn;
-      } else if (p.type === 'enum' && Array.isArray(p.order) && p.order.length > 1) {
-        range[p.key] = p.order.length - 1;
-      } else range[p.key] = 1;
+      }
+      if (f.type === 'links' || f.type === 'kubunlink') {
+        f.alpha = f.alpha != null ? f.alpha : linkDefaults.alpha;
+        f.beta = f.beta != null ? f.beta : linkDefaults.beta;
+        f.idf = opts.idf === false ? false : (f.idf != null ? f.idf : linkDefaults.idf);
+        f.sim = opts.soft !== false && typeof opts.sim === 'function' ? (opts.sim(f.key) || null) : null;
+        const cnt = new Map();
+        for (const it of items) { const v = it[f.key]; if (!isMissing(f, v)) for (const x of new Set(v)) cnt.set(x, (cnt.get(x) || 0) + 1); }
+        f.count = cnt;
+        f.weightOf = f.idf ? (x => Math.log(N / Math.max(1, cnt.get(x) || 0))) : (() => 1);
+      }
+      if (f.type === 'enum' && Array.isArray(f.order)) f.rank = new Map(f.order.map((v, i) => [v, i]));
     }
-    const comparable = schema.filter(p => p.compare !== false && p.type !== 'text' && (p.weight === undefined || p.weight > 0));
-    const wOf = p => (typeof p.weight === 'number' ? p.weight : 1);
-    const wSum = comparable.reduce((s, p) => s + wOf(p), 0) || 1;
 
-    // Dokumenthäufigkeit je Listenwert -> IDF (Seltenheitsgewicht), je Eigenschaft
-    const idf = {};
-    for (const p of schema) {
-      if (p.type !== 'links' && p.type !== 'kubunlink') continue;
-      const df = new Map(); let n = 0;
-      for (const it of items) { const v = it[p.key]; if (!Array.isArray(v) || !v.length) continue; n++; for (const x of new Set(v)) df.set(x, (df.get(x) || 0) + 1); }
-      const m = new Map(); for (const [x, c] of df) m.set(x, Math.log((n + 1) / (c + 1)) + 1);
-      idf[p.key] = m;
-    }
-    const idfOf = key => x => idf[key].get(x) || 1;
-
-    function delta(p, a, b) {
-      switch (p.type) {
-        case 'int': case 'float': return Math.abs(a - b) / range[p.key];
-        case 'range': { // Abstand der Mittelpunkte plus Anteil, der sich nicht überlappt
-          const [a0, a1 = a0] = a, [b0, b1 = b0] = b;
-          const mid = Math.abs((a0 + a1) / 2 - (b0 + b1) / 2) / range[p.key];
-          const inter = Math.max(0, Math.min(a1, b1) - Math.max(a0, b0)), uni = Math.max(a1, b1) - Math.min(a0, b0);
-          const jac = uni > 0 ? inter / uni : (a0 === b0 ? 1 : 0);
-          return 0.5 * mid + 0.5 * (1 - jac);
+    // Distanz einer Facette, gerichtet a → b, 0 bis 1
+    function facetDelta(f, va, vb) {
+      switch (f.type) {
+        case 'int': case 'float': return kernel(va - vb, f.tau);
+        case 'range': {
+          const lo = Math.max(va[0], vb[0]), hi = Math.min(va[1], vb[1]);
+          const uni = Math.max(va[1], vb[1]) - Math.min(va[0], vb[0]);
+          // überlappend: halbe Jaccard-Distanz der Intervalle; getrennt: ab 0,5 mit dem Randabstand über τ
+          if (hi >= lo) return uni > 0 ? 0.5 * (1 - (hi - lo) / uni) : 0;
+          return 0.5 + 0.5 * kernel(lo - hi, f.tau);
         }
         case 'enum':
-          if (Array.isArray(p.order) && p.order.length > 1) {
-            const i = p.order.indexOf(a), j = p.order.indexOf(b);
-            if (i >= 0 && j >= 0) return Math.abs(i - j) / range[p.key];
-          }
-          return a === b ? 0 : 1;
-        case 'bool': return a === b ? 0 : 1;
-        case 'string': return 1 - ratcliff(a, b);
-        case 'links': case 'kubunlink': {
-          if (!opts.soft && !opts.idf && opts.direction === 'max') return 1 - overlapExact(a, b);
-          const sim = opts.soft && opts.sim ? opts.sim(p.key) : null;
-          return 1 - listSimilarity(a, b, sim, opts.idf ? idfOf(p.key) : null, opts.direction);
-        }
+          if (f.rank && f.rank.has(va) && f.rank.has(vb)) return Math.abs(f.rank.get(va) - f.rank.get(vb)) / Math.max(1, f.order.length - 1);
+          return va === vb ? 0 : 1;
+        case 'bool': return va === vb ? 0 : 1;
+        case 'links': case 'kubunlink': return 1 - tversky(va, vb, f.alpha, f.beta, f.weightOf, f.sim);
       }
       return 1;
     }
 
-    function propDistance(p, a, b) {
-      const va = a[p.key], vb = b[p.key];
-      if (isMissing(p.type, va) || isMissing(p.type, vb)) return p.missing === 'skip' ? null : (typeof p.missing === 'number' ? p.missing : MISSING);
-      if (opts.legacyInt && p.type === 'int' && (!(va > 0) || !(vb > 0))) return MISSING;
-      return Math.min(1, Math.max(0, delta(p, va, vb)));
-    }
-
-    // Gewichtete Manhattan-Summe der normalisierten Einzeldistanzen
-    function distance(a, b) {
-      let s = 0, ws = 0; const parts = {};
-      for (const p of comparable) {
-        const d = propDistance(p, a, b); parts[p.key] = d;
-        if (d === null) continue;
-        s += wOf(p) * d; ws += wOf(p);
+    // Gower-Mittel. dir: 'ab' (gerichtet, Zentrum a), 'sym' (Mittel beider Richtungen, für die Karte)
+    function gower(a, b, dir) {
+      let num = 0, den = 0; const parts = {};
+      for (const f of facets) {
+        const va = a[f.key], vb = b[f.key];
+        if (isMissing(f, va) || isMissing(f, vb)) { parts[f.key] = null; continue; }
+        let d = facetDelta(f, va, vb);
+        if (dir === 'sym' && (f.type === 'links' || f.type === 'kubunlink')) d = 0.5 * (d + facetDelta(f, vb, va));
+        d = Math.min(1, Math.max(0, d));
+        parts[f.key] = d; num += f.w * d; den += f.w;
       }
-      return { total: s, norm: ws ? s / ws : 1, parts };
+      const dist = den > 0 ? num / den : 1;
+      // Anteil jeder Facette an der Nähe: w_f · (1 − δ_f) / Σ w · (1 − δ)
+      let close = 0; const contrib = {};
+      for (const f of facets) if (parts[f.key] != null) close += f.w * (1 - parts[f.key]);
+      for (const f of facets) contrib[f.key] = parts[f.key] == null || close <= 0 ? 0 : f.w * (1 - parts[f.key]) / close;
+      return { d: dist, norm: dist, total: dist, parts, contrib, coverage: den / W_ALL, sparse: den / W_ALL < 0.5 };
+    }
+    const distance = (a, b) => gower(a, b, 'ab');
+    const distanceSym = (a, b) => gower(a, b, 'sym');
+
+    // ---------- Bedingungen ----------
+    // cond: {key, op, value, kind: 'weight' | 'filter', strength: 1..3}
+    const propOf = k => props.find(p => p.key === k);
+    const facetOf = k => facets.find(f => f.key === k);
+    function tauOf(key) {
+      const f = facetOf(key); if (f && f.tau) return f.tau;
+      const p = propOf(key); if (p && p.tau) return p.tau;
+      return suggestTau(items.map(it => it[key]));
     }
 
-    // ---------- Bedingungen: Gewichte (weich) und Filter (hart) ----------
-    function condMet(cond, item) {
-      const p = schema.find(s => s.key === cond.key);
-      if (!p) return false;
+    // Erfüllungsgrad 0 bis 1 (Konzept 3.6)
+    function satisfaction(cond, item) {
+      const p = propOf(cond.key); if (!p) return 0;
       const v = item[cond.key];
-      if (isMissing(p.type, v)) return cond.op === '≠';
-      switch (p.type) {
-        case 'links': case 'kubunlink': return cond.op === '≠' ? !v.includes(cond.value) : v.includes(cond.value);
-        case 'enum': case 'string': case 'bool': return cond.op === '≠' ? String(v) !== String(cond.value) : String(v) === String(cond.value);
-        case 'range': { const x = +cond.value; return cond.op === '≠' ? !(x >= v[0] && x <= v[1]) : (x >= v[0] - 0.1 * range[p.key] && x <= v[1] + 0.1 * range[p.key]); }
-        case 'int': case 'float':
-          if (cond.op === '<') return v < cond.value;
-          if (cond.op === '>') return v > cond.value;
-          if (cond.op === '≤') return v <= cond.value;
-          if (cond.op === '≥') return v >= cond.value;
-          if (cond.op === '=') return v === cond.value;
-          if (cond.op === '≠') return v !== cond.value;
-          if (cond.op === '≈') return Math.abs(v - cond.value) <= 0.1 * range[cond.key];
+      if (isMissing(p, v)) return cond.op === '≠' ? 1 : 0;
+      if (NUMERIC[p.type]) {
+        const x = Number(cond.value);
+        switch (cond.op) {
+          case '≈': return Math.exp(-Math.abs(v - x) / tauOf(cond.key));
+          case '=': return v === x ? 1 : 0;
+          case '≠': return v !== x ? 1 : 0;
+          case '<': return v < x ? 1 : 0;
+          case '>': return v > x ? 1 : 0;
+          case '≤': return v <= x ? 1 : 0;
+          case '≥': return v >= x ? 1 : 0;
+        }
+        return 0;
       }
-      return false;
+      if (p.type === 'links' || p.type === 'kubunlink') { // ohne Meta-Kubun nur exakte Treffer
+        const has = v.includes(cond.value);
+        if (cond.op === '≠') return has ? 0 : 1;
+        if (has) return 1;
+        const f = facetOf(cond.key);
+        if (f && f.sim) { let m = 0; for (const x of v) m = Math.max(m, f.sim(x, cond.value) || 0); return Math.min(1, m); }
+        return 0;
+      }
+      if (p.type === 'range') { // Wert liegt im Bereich; „≈“ läuft außerhalb über τ weich aus
+        const x = Number(cond.value), inside = x >= v[0] && x <= v[1];
+        if (cond.op === '≠') return inside ? 0 : 1;
+        if (inside) return 1;
+        return cond.op === '≈' ? Math.exp(-Math.min(Math.abs(x - v[0]), Math.abs(x - v[1])) / tauOf(cond.key)) : 0;
+      }
+      if (p.type === 'enum' && cond.op !== '≠') {
+        const f = facetOf(cond.key);
+        if (f && f.rank && f.rank.has(v) && f.rank.has(cond.value)) return 1 - facetDelta(f, v, cond.value); // geordnete Enums laufen weich aus
+      }
+      const eq = String(v) === String(cond.value); // Enum, Ja/Nein und Text wie in kubun-kosmos über die Textform
+      return cond.op === '≠' ? (eq ? 0 : 1) : (eq ? 1 : 0);
+    }
+    // Harte Fassung für Filter und das Token-Modell
+    function condMet(cond, item) {
+      const p = propOf(cond.key);
+      if (p && NUMERIC[p.type] && cond.op === '≈') return satisfaction(cond, item) >= Math.exp(-1) - 1e-12; // innerhalb von τ
+      return satisfaction(cond, item) >= 1 - 1e-12;
+    }
+    const strengthOf = c => Math.min(3, Math.max(1, Math.round(c.strength || 1)));
+    // Magnet-Zuschlag λ · Σ stärke · (1 − sat) / |C|
+    function magnetTerm(item, magnets) {
+      if (!magnets.length) return 0;
+      let s = 0; for (const c of magnets) s += strengthOf(c) * (1 - satisfaction(c, item));
+      return LAMBDA * s / magnets.length;
+    }
+    // Zug Richtung Zentrum für die Karte: gewichteter Erfüllungsgrad 0 bis 1
+    function magnetPull(item, magnets) {
+      if (!magnets.length) return 0;
+      let s = 0, n = 0; for (const c of magnets) { const k = strengthOf(c); s += k * satisfaction(c, item); n += k; }
+      return s / n;
     }
 
-    const MAGNET_PENALTY = 1.5;
-    // model: 'magnet' (weich, Diss) | 'token' (Stufen, MA 2019)
-    function neighbours(center, conds, o) {
-      o = o || {};
-      const k = o.k || 20, model = o.model || 'magnet';
-      const weights = conds.filter(c => c.kind !== 'filter');
+    // model: 'magnet' (abgestuft, v2) | 'token' (Stufen, MA 2019)
+    function neighbours(center, conds, opts) {
+      opts = opts || {};
+      const k = opts.k || 20, model = opts.model || 'magnet';
+      const magnets = conds.filter(c => c.kind !== 'filter');
       const filters = conds.filter(c => c.kind === 'filter');
       const out = []; let excluded = 0;
       for (const it of items) {
         if (it === center) continue;
         if (filters.length && !filters.every(f => condMet(f, it))) { excluded++; continue; }
         const d = distance(center, it);
-        let tokens = 0; const met = [];
-        for (const c of weights) { const ok = condMet(c, it); met.push(ok); if (ok) tokens++; }
-        const score = model === 'magnet' ? d.total + (weights.length - tokens) * MAGNET_PENALTY : d.total;
-        out.push({ item: it, dist: d, tokens, met, score });
+        const sat = magnets.map(c => satisfaction(c, it));
+        const met = magnets.map(c => condMet(c, it));
+        const tokens = met.filter(Boolean).length;
+        const bonus = model === 'magnet' ? magnetTerm(it, magnets) : 0;
+        out.push({ item: it, dist: d, sat, met, tokens, bonus, score: d.d + bonus });
       }
       if (model === 'token') out.sort((a, b) => (b.tokens - a.tokens) || (a.score - b.score));
       else out.sort((a, b) => a.score - b.score);
-      const res = out.slice(0, k); res.excluded = excluded; res.weights = weights.length;
+      const res = out.slice(0, k); res.excluded = excluded; res.weights = magnets.length;
       return res;
     }
 
-    return { items, schema, comparable, range, opts, idf, distance, propDistance, condMet, neighbours, weightSum: wSum };
+    // ---------- Transparenz (Konzept 6) ----------
+    // Begründung: die größten Anteile an der Nähe, w_f · (1 − δ_f) / Σ w · (1 − δ), gerichtet vom Zentrum aus
+    function explain(center, item, o) {
+      o = o || {};
+      const n = o.top || 3, x = distance(center, item);
+      const top = facets.filter(f => x.parts[f.key] != null && x.contrib[f.key] > 0)
+        .map(f => ({ key: f.key, label: f.label || f.key, share: x.contrib[f.key], delta: x.parts[f.key] }))
+        .sort((a, b) => b.share - a.share).slice(0, n);
+      return { top, d: x.d, coverage: x.coverage, sparse: x.sparse };
+    }
+    // Skelett-Ansicht: alle Facetten mit Gruppe, Gewicht, Parametern, Distanz und Anteil
+    function skeleton(center, item) {
+      const x = distance(center, item);
+      const rows = facets.map(f => ({
+        key: f.key, label: f.label || f.key, group: f.group || null,
+        groupLabel: f.group && groups && groups[f.group] ? (groups[f.group].label || f.group) : null,
+        type: f.type, w: f.w, tau: f.tau != null ? f.tau : null, tauSuggested: !!f.tauSuggested,
+        alpha: f.alpha != null ? f.alpha : null, beta: f.beta != null ? f.beta : null, idf: f.idf != null ? !!f.idf : null,
+        soft: !!f.sim, delta: x.parts[f.key], sim: x.parts[f.key] == null ? null : 1 - x.parts[f.key],
+        contrib: x.contrib[f.key]
+      }));
+      return { rows, d: x.d, coverage: x.coverage, sparse: x.sparse, curation: schema.curation || null };
+    }
+
+    // ---------- Serendipität ohne Lernen (Konzept 5) ----------
+    const SER = Object.assign({ detour_share: 0.10, max_share: 0.30, lambda_r: 0.8, lambda_r_min: 0.4,
+      near_delta: 0.1, rare_share: 0.05, strong_weight: null, pool: 4 }, schema.serendipity || {});
+    // Regler „Abenteuerlust“ t ∈ [0, 1]: Anteil der Abstecher 0 … max_share, λr von 1 … lambda_r_min.
+    // Der Startwert ergibt sich aus detour_share; mit den Startwerten liegt er bei ⅓ und trifft dann λr = 0,8.
+    const ADV0 = SER.max_share > 0 ? Math.min(1, SER.detour_share / SER.max_share) : 0;
+    function adventure(t) {
+      t = t == null ? ADV0 : Math.min(1, Math.max(0, +t));
+      return { t, detourShare: SER.max_share * t, lambdaR: 1 - (1 - SER.lambda_r_min) * t };
+    }
+    const STRONG = SER.strong_weight != null ? SER.strong_weight : W_ALL / Math.max(1, facets.length); // ab Mittelwert
+    const strongFacets = facets.filter(f => f.w >= STRONG - 1e-12 && f.type !== 'links' && f.type !== 'kubunlink');
+
+    // Auswahl um das Zentrum: MMR gegen Klone plus Abstecher.
+    // opts: k (Plätze), adventure (0 … 1) oder detourShare/lambdaR direkt, model, distSym(a, b) für eine vorberechnete Matrix
+    function curate(center, conds, o) {
+      o = o || {};
+      const k = Math.max(1, o.k || 20);
+      const adv = adventure(o.adventure);
+      const lambdaR = o.lambdaR != null ? o.lambdaR : adv.lambdaR;
+      const share = o.detourShare != null ? o.detourShare : adv.detourShare;
+      const dsym = o.distSym || ((a, b) => distanceSym(a, b).d);
+      const all = neighbours(center, conds || [], { k: Infinity, model: o.model });
+      const nDet = Math.min(Math.round(share * k), Math.max(0, all.length - 1));
+      const nMain = Math.min(k - nDet, all.length);
+
+      // MMR: argmax λr · (1 − score) − (1 − λr) · max_j (1 − d_sym(i, j)), Kandidaten aus den besten pool · k
+      const pool = all.slice(0, Math.max(nMain, Math.ceil(SER.pool * k)));
+      const picks = [], maxSim = new Float64Array(pool.length), used = new Uint8Array(pool.length);
+      for (let r = 0; r < nMain; r++) {
+        let bi = -1, bv = -Infinity;
+        for (let i = 0; i < pool.length; i++) {
+          if (used[i]) continue;
+          const rel = 1 - pool[i].score;
+          const v = lambdaR * rel - (1 - lambdaR) * (picks.length ? maxSim[i] : 0);
+          if (v > bv + 1e-12) { bv = v; bi = i; }
+        }
+        if (bi < 0) break;
+        used[bi] = 1; const it = pool[bi]; it.mmr = bv; it.rank = r; picks.push(it);
+        for (let i = 0; i < pool.length; i++) if (!used[i]) maxSim[i] = Math.max(maxSim[i], 1 - dsym(pool[i].item, it.item));
+      }
+
+      // Abstecher (Konzept 5, gemessen am Filmdatensatz geschärft, siehe Schema „serendipity“):
+      //  weit weg   = liegt außerhalb der Kandidatenmenge, aus der die Auswahl schöpft (nicht unter den pool · k nächsten)
+      //  Brücke     = teilt einen seltenen Listenwert (in höchstens rare_share der Einträge) oder ist in einer stark
+      //               gewichteten Einzelwert-Facette sehr nah (δ_f ≤ near_delta, etwa gleiches Jahr)
+      const detours = [];
+      if (nDet > 0) {
+        const taken = new Set(picks.map(p => p.item));
+        const farFrom = Math.min(all.length, Math.ceil(SER.pool * k));
+        const rareMax = Math.max(2, SER.rare_share * items.length);
+        const cands = [];
+        for (let r = farFrom; r < all.length; r++) {
+          const row = all[r]; if (taken.has(row.item)) continue;
+          const bridge = [];
+          for (const f of facets) {
+            const va = center[f.key], vb = row.item[f.key];
+            if (isMissing(f, va) || isMissing(f, vb)) continue;
+            if (f.type === 'links' || f.type === 'kubunlink') {
+              const setB = new Set(vb);
+              for (const x of new Set(va)) if (setB.has(x) && (f.count.get(x) || 0) <= rareMax)
+                bridge.push({ key: f.key, value: x, strength: f.w * Math.log(items.length / Math.max(1, f.count.get(x) || 1)) });
+            } else if (f.w >= STRONG - 1e-12 && row.dist.parts[f.key] != null && row.dist.parts[f.key] <= SER.near_delta) {
+              bridge.push({ key: f.key, value: vb, strength: f.w * (1 - row.dist.parts[f.key]) });
+            }
+          }
+          if (!bridge.length) continue;
+          bridge.sort((x, y) => y.strength - x.strength);
+          cands.push(Object.assign(row, { detour: true, bridge, bridgeStrength: bridge[0].strength }));
+        }
+        cands.sort((x, y) => (y.bridgeStrength - x.bridgeStrength) || (y.dist.d - x.dist.d));
+        // Vielfalt: erst je Brücke (Facette und Wert) der stärkste Kandidat, dann die übrigen; keine Klone untereinander
+        const seen = new Set();
+        for (const pass of [0, 1]) {
+          for (const c of cands) {
+            if (detours.length >= nDet) break;
+            if (detours.includes(c)) continue;
+            const key = c.bridge[0].key + '=' + c.bridge[0].value;
+            if (pass === 0 && seen.has(key)) continue;
+            if (detours.some(d => dsym(d.item, c.item) < 0.15)) continue;
+            detours.push(c); seen.add(key);
+          }
+        }
+      }
+      const res = { picks, detours, k, lambdaR, detourShare: share, adventure: adv.t, excluded: all.excluded };
+      return res;
+    }
+
+    return {
+      version: VERSION, items, schema, facets, comparable: facets, weightTotal: W_ALL, lambda: LAMBDA,
+      isMissing: (key, v) => { const p = propOf(key); return p ? isMissing(p, v) : true; },
+      facetDelta, distance, distanceSym, satisfaction, condMet, magnetTerm, magnetPull, neighbours, tauOf,
+      explain, skeleton, curate, adventure, serendipity: SER, strongFacets
+    };
   }
 
-  // Ähnlichkeitstabelle aus einem Meta-Kubun-JSON ({objects:[{id, sim:{id:s}}]}) -> (a,b) => s
+  // Ähnlichkeitstabelle aus Meta-Kubun-Dateien ({objects: [{id, sim: {id: s}}]}) → (a, b) => s, symmetrisch
+  // (aus kubun-kosmos übernommen; liefert opts.sim für weiche Treffer)
   function metaSim(metaDocs) {
     const m = new Map();
     for (const doc of metaDocs) for (const o of doc.objects || []) {
@@ -232,7 +421,7 @@
     return (a, b) => { const r = m.get(a); return r ? (r.get(b) || 0) : 0; };
   }
 
-  const api = { createKubun, ratcliff, listSimilarity, overlapExact, metaSim, TYPES, MISSING, isMissing };
+  const api = { VERSION, createKubun, ratcliff, tversky, kernel, suggestTau, metaSim };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KubunCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

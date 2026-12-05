@@ -74,7 +74,9 @@ const THEMES = [['cosmic', 'Cosmic Blip', '#09121b', '#ffad00'], ['royal', 'Roya
 const DIRS = { n: { x: 0, y: -1, name: 'Norden', arrow: '↑' }, e: { x: 1, y: 0, name: 'Osten', arrow: '→' }, s: { x: 0, y: 1, name: 'Süden', arrow: '↓' }, w: { x: -1, y: 0, name: 'Westen', arrow: '←' } };
 const ALGO = { soft: gstore.get('algo.soft', true), idf: gstore.get('algo.idf', true) };
 const metaSim = KubunCore.metaSim(Object.values(META));
-function makeKubun() { return KubunCore.createKubun(ITEMS, SCHEMA, { soft: ALGO.soft, idf: ALGO.idf, sim: key => (propOf(key).meta ? metaSim : null) }); }
+// kubun-core v2: Schema mit Gruppen, τ und Tversky-Parametern (Konzept „Kubun Ähnlichkeitsalgorithmus Konzept v1“)
+const CORE_SCHEMA = { core: DOC.core || 1, properties: SCHEMA, groups: DOC.groups || null, defaults: DOC.defaults || {}, magnet: DOC.magnet || {}, serendipity: DOC.serendipity || {}, curation: DOC.curation || null };
+function makeKubun() { return KubunCore.createKubun(ITEMS, CORE_SCHEMA, { soft: ALGO.soft, idf: ALGO.idf, sim: key => (propOf(key).meta ? metaSim : null) }); }
 const propOf = k => SCHEMA.find(p => p.key === k);
 let kb = makeKubun();
 const N = DOC.items.length;
@@ -196,9 +198,12 @@ function measure() {
     }
     vecs.push(v); vals.push(lam);
   }
-  let nnm = 0; for (let i = 0; i < N; i++) nnm += D[i * CAP + nn[i][0]]; nnm /= N;
+  // Maßstab aus dem Abstand zum nächsten nicht identischen Nachbarn: Bei lückenhaften Daten (Gower lässt leere
+  // Facetten aus) haben viele Einträge rechnerische Zwillinge mit Abstand 0, die sonst den Maßstab sprengen
+  let nnm = 0, nnc = 0; for (let i = 0; i < N; i++) { const j = nn[i].find(q => D[i * CAP + q] > 1e-9); if (j != null) { nnm += D[i * CAP + j]; nnc++; } } nnm /= Math.max(1, nnc);
   SCALE = 140 / Math.max(.02, nnm);
-  for (let i = 0; i < N; i++) { base[2 * i] = vecs[0][i] * Math.sqrt(vals[0]) * SCALE; base[2 * i + 1] = vecs[1][i] * Math.sqrt(vals[1]) * SCALE; }
+  // kleiner fester Versatz (Goldener Winkel): rechnerische Zwillinge liegen sonst exakt übereinander, und die Abstoßung hat keine Richtung
+  for (let i = 0; i < N; i++) { base[2 * i] = vecs[0][i] * Math.sqrt(vals[0]) * SCALE + 4 * Math.cos(i * 2.39996); base[2 * i + 1] = vecs[1][i] * Math.sqrt(vals[1]) * SCALE + 4 * Math.sin(i * 2.39996); }
 }
 function affinity(i, p) { if (!p) return 0; let s = 0; for (const j of nn[i]) s += hasPole(ITEMS[j], p); return 0.6 * hasPole(ITEMS[i], p) + 0.4 * s / KNN; }
 function relax(iters, withPoles) {

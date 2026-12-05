@@ -9,15 +9,33 @@ id_column: ID
 title: Name
 subtitle: [creature, group]
 search: [Name, latin]
+# ---- kubun-core v2 (Konzept „Kubun Ähnlichkeitsalgorithmus Konzept v1“, Abschnitte 3 und 5) ----
+# Gewichte je Facettengruppe (Summe 1); „share“ verteilt das Gruppengewicht auf die Spalten (ohne share: gleichmäßig).
+# tau: Abstand, ab dem sich zwei Zahlen deutlich verschieden anfühlen (Distanz 1 − e^(−|a−b|/tau)); min/max dienen nur noch der Anzeige.
+# phrase: Wortlaut für Abstecher („teilt nur die Regie“). weight: 0 heißt weiterhin: anzeigen, nicht vergleichen.
+core: 2
+curation:
+  by: Greta Hoffmann (Zuarbeit Claude)
+  status: vorläufig
+  date: 2026-12-05
+  note: "aus den bisherigen Einzelgewichten abgeleitet (Gruppengewicht = Summe der Gewichte / Gesamtsumme)"
+groups:
+  art: {label: Art, weight: 0.57}
+  stufe: {label: Stufe, weight: 0.29}
+  zugehoerigkeit: {label: Zugehörigkeit, weight: 0.14}
+defaults:
+  links: {alpha: 0.8, beta: 0.2, idf: true}
+magnet: {lambda: 0.5}
+serendipity: {detour_share: 0.10, max_share: 0.30, lambda_r: 0.8, lambda_r_min: 0.4, pool: 4, rare_share: 0.05, near_delta: 0.1, status: vorläufig}
 properties:
-  - {key: creature, label: Tiergruppe, column: creature, type: links, meta: lebewesen, meta_parent: tiere, weight: 2}
+  - {key: creature, label: Tiergruppe, column: creature, type: links, meta: lebewesen, meta_parent: tiere, group: art, share: 0.5, phrase: die Tiergruppe}
   - {key: latin, label: Wissenschaftlicher Name, column: 'Wiss. Name', type: string, weight: 0}
-  - {key: group, label: Gruppe, column: Gruppe, type: enum, weight: 1}
+  - {key: group, label: Gruppe, column: Gruppe, type: enum, group: zugehoerigkeit, phrase: die Gruppe}
   - {key: gods, label: Götter der Gruppe, column: gods, type: kubunlink, target: onio-goetter, match: id, weight: 0, provenance: abgeleitet}
-  - {key: tier, label: Tier-Stufe, column: Tier, type: enum, weight: 1}
-  - {key: rank, label: Rang, column: Rang, type: enum, weight: 1}
-  - {key: kind, label: Gegnertyp, column: kind, type: links, weight: 1}
-  - {key: pest, label: Pflanzenschädling, column: pest, type: bool, label_true: ja, label_false: nein, weight: 1}
+  - {key: tier, label: Tier-Stufe, column: Tier, type: enum, group: stufe, share: 0.5, phrase: die Tier-Stufe}
+  - {key: rank, label: Rang, column: Rang, type: enum, group: stufe, share: 0.5, phrase: den Rang}
+  - {key: kind, label: Gegnertyp, column: kind, type: links, group: art, share: 0.25, phrase: den Gegnertyp}
+  - {key: pest, label: Pflanzenschädling, column: pest, type: bool, label_true: ja, label_false: nein, group: art, share: 0.25, phrase: den Schädlingsstatus}
   - {key: prey, label: Befällt Villager, column: prey, type: kubunlink, target: onio-villager, match: id, weight: 0, provenance: abgeleitet}
   - {key: look, label: Aussehen, column: Look, type: text, weight: 0}
   - {key: movement, label: Bewegungsmuster, column: Bewegungsmuster, type: text, weight: 0}
