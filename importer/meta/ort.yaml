@@ -1,0 +1,102 @@
+# Meta-Kubun Ort und Region
+# Hierarchie: Kontinent > Großregion > Land > Bundesland > Stadt
+# aliases: exakte Schreibweisen (ISO-Codes, englische Namen); patterns: reguläre Ausdrücke für Freitext (O-Nio-Regionen)
+id: ort
+label: Ort
+item_label: Ort
+autocreate: false
+objects:
+  # Kontinente
+  - {id: europa, label: Europa, aliases: [Europe], patterns: ['\bEurop']}
+  - {id: asien, label: Asien, aliases: [Asia]}
+  - {id: afrika, label: Afrika, aliases: [Africa], patterns: ['\bAfrica', 'afrika']}
+  - {id: nordamerika, label: Nordamerika, aliases: [North America], patterns: ['North America']}
+  - {id: suedamerika, label: Südamerika, aliases: [South America]}
+  - {id: ozeanien, label: Ozeanien, aliases: [Oceania], patterns: ['Pacific islands', 'Pazifik']}
+  - {id: polar, label: Polargebiete & Taiga, patterns: ['Arctic', 'Arktis', 'Antar', 'Boreal', '\bIsland\b', 'Grönland', 'polare', 'Nordatlantik']}
+  # Großregionen
+  - {id: westeuropa, label: Westeuropa, parent: europa}
+  - {id: nordeuropa, label: Nordeuropa, parent: europa}
+  - {id: mitteleuropa, label: Mitteleuropa, parent: europa}
+  - {id: osteuropa, label: Osteuropa, parent: europa, patterns: ['Eastern Europe']}
+  - {id: suedeuropa, label: Südeuropa, parent: europa}
+  - {id: mittelmeer, label: Mittelmeerraum, parent: europa, patterns: ['Mediterran', 'Mittelmeer', 'Ägäis']}
+  - {id: alpen, label: Alpen & Hochgebirge Europas, parent: europa, patterns: ['alpine', 'Alpen']}
+  - {id: naherosten, label: Naher Osten, parent: asien, aliases: [Middle East], patterns: ['Mesopotam', 'Persian Gulf', 'Persischer Golf', 'Anatolia', 'Levant', 'Fertile Crescent']}
+  - {id: zentralasien, label: Zentralasien, parent: asien, patterns: ['Central Asia', 'Zentralasien']}
+  - {id: suedasien, label: Südasien, parent: asien, patterns: ['South Asia', 'Bangladesh', 'Indian Ocean', '\bSüdasien', 'Süd- und Südostasien']}
+  - {id: suedostasien, label: Südostasien, parent: asien, patterns: ['Southeast Asia', 'SE Asia', 'Südostasien']}
+  - {id: ostasien, label: Ostasien, parent: asien, patterns: ['\bEast Asia']}
+  - {id: neuguinea, label: Neuguinea, parent: ozeanien, patterns: ['New Guinea']}
+  - {id: mesoamerika, label: Mesoamerika, parent: nordamerika, aliases: [Pre-Columbian Americas], patterns: ['Mesoameri', 'Yucat']}
+  - {id: amazonien, label: Amazonien, parent: suedamerika, patterns: ['Amazon']}
+  - {id: aethiopien, label: Äthiopien, parent: afrika, aliases: [Ethiopia], patterns: ['Ethiopia']}
+  - {id: himalaya, label: Himalaya, parent: asien, patterns: ['Himalaya']}
+  - {id: anden, label: Anden, parent: suedamerika, patterns: ['Andes', 'Anden']}
+  - {id: sahel, label: Sahel, parent: afrika, patterns: ['Sahel']}
+  - {id: grossesseen, label: Große Seen, parent: nordamerika, patterns: ['Great Lakes', 'Große Seen']}
+  - {id: greatplains, label: Great Plains, parent: nordamerika, patterns: ['Great Plains']}
+  - {id: us-suedwest, label: Südwesten der USA, parent: nordamerika, patterns: ['Southwest USA']}
+  - {id: tropenkueste, label: Tropische Küsten, parent: asien, patterns: ['Tropical coast']}
+  # Länder
+  - {id: de, label: Deutschland, parent: mitteleuropa, aliases: [DE, Germany, Deutschland]}
+  - {id: at, label: Österreich, parent: mitteleuropa, aliases: [AT, Austria]}
+  - {id: ch, label: Schweiz, parent: mitteleuropa, aliases: [CH, Switzerland]}
+  - {id: cz, label: Tschechien, parent: mitteleuropa, aliases: [CZ, Czechia, Czech Republic]}
+  - {id: pl, label: Polen, parent: mitteleuropa, aliases: [PL, Poland]}
+  - {id: hu, label: Ungarn, parent: mitteleuropa, aliases: [HU, Hungary]}
+  - {id: fr, label: Frankreich, parent: westeuropa, aliases: [FR, France], patterns: ['Frankreich', 'Provence']}
+  - {id: gb, label: Vereinigtes Königreich, parent: westeuropa, aliases: [GB, UK, United Kingdom]}
+  - {id: ie, label: Irland, parent: westeuropa, aliases: [IE, Ireland]}
+  - {id: be, label: Belgien, parent: westeuropa, aliases: [BE, Belgium]}
+  - {id: nl, label: Niederlande, parent: westeuropa, aliases: [NL, Netherlands]}
+  - {id: se, label: Schweden, parent: nordeuropa, aliases: [SE, Sweden]}
+  - {id: 'no', label: Norwegen, parent: nordeuropa, aliases: ['NO', Norway]}
+  - {id: dk, label: Dänemark, parent: nordeuropa, aliases: [DK, Denmark]}
+  - {id: lv, label: Lettland, parent: nordeuropa, aliases: [LV, Latvia]}
+  - {id: it, label: Italien, parent: suedeuropa, aliases: [IT, Italy], patterns: ['\bItaly', 'Italien', 'Sizilien']}
+  - {id: es, label: Spanien, parent: suedeuropa, aliases: [ES, Spain]}
+  - {id: gr, label: Griechenland, parent: suedeuropa, aliases: [GR, Greece]}
+  - {id: hr, label: Kroatien, parent: suedeuropa, aliases: [HR, Croatia]}
+  - {id: ru, label: Russland, parent: osteuropa, aliases: [RU, Russia, Russian Federation]}
+  - {id: su, label: Sowjetunion, parent: osteuropa, aliases: [SU, Soviet Union]}
+  - {id: tr, label: Türkei, parent: naherosten, aliases: [TR, Turkey], patterns: ['Turkey', 'Syria']}
+  - {id: ir, label: Iran, parent: naherosten, aliases: [IR, Iran], patterns: ['\bIran', 'Persia']}
+  - {id: af, label: Afghanistan, parent: zentralasien, aliases: [AF, Afghanistan], patterns: ['Afghanistan']}
+  - {id: in, label: Indien, parent: suedasien, aliases: [IN, India], patterns: ['\bIndia\b', 'Indien']}
+  - {id: cn, label: China, parent: ostasien, aliases: [CN, China], patterns: ['China', 'Yunnan', 'Yangtze']}
+  - {id: hk, label: Hongkong, parent: ostasien, aliases: [HK, Hong Kong]}
+  - {id: tw, label: Taiwan, parent: ostasien, aliases: [TW, Taiwan]}
+  - {id: jp, label: Japan, parent: ostasien, aliases: [JP, Japan, Japan (Ancient/Classical/Medieval)]}
+  - {id: kr, label: Südkorea, parent: ostasien, aliases: [KR, 'Korea, Republic of', South Korea]}
+  - {id: us, label: USA, parent: nordamerika, aliases: [US, USA, United States]}
+  - {id: ca, label: Kanada, parent: nordamerika, aliases: [CA, Canada]}
+  - {id: mx, label: Mexiko, parent: mesoamerika, aliases: [MX, Mexico], patterns: ['Mexico']}
+  - {id: br, label: Brasilien, parent: suedamerika, aliases: [BR, Brazil]}
+  - {id: pe, label: Peru, parent: anden, aliases: [PE, Peru], patterns: ['Peru']}
+  - {id: cl, label: Chile, parent: anden, aliases: [CL, Chile], patterns: ['Chile']}
+  - {id: au, label: Australien, parent: ozeanien, aliases: [AU, Australia], patterns: ['Australia', 'Australien']}
+  - {id: nz, label: Neuseeland, parent: ozeanien, aliases: [NZ, New Zealand]}
+  # Bundesländer (für die Müll-AG-Städte)
+  - {id: nrw, label: Nordrhein-Westfalen, parent: de}
+  - {id: bw, label: Baden-Württemberg, parent: de}
+  - {id: he, label: Hessen, parent: de}
+  # Städte und Kreise der Müll AG
+  - {id: karlsruhe, label: Karlsruhe, parent: bw, aliases: [Karlsruhe]}
+  - {id: kassel, label: Kassel, parent: he, aliases: [Kassel]}
+  - {id: hamm, label: Hamm, parent: nrw, aliases: [Hamm]}
+  - {id: duisburg, label: Duisburg, parent: nrw, aliases: [Duisburg, '[Duisburg]']}
+  - {id: essen, label: Essen, parent: nrw, aliases: [Essen]}
+  - {id: kleve, label: Kreis Kleve, parent: nrw, aliases: [Kleve, Kreis Kleve]}
+  - {id: velbert, label: Velbert, parent: nrw, aliases: [Velbert]}
+  - {id: neuss, label: Rhein-Kreis Neuss, parent: nrw, aliases: [Neuss, Rhein-Kreis Neuss]}
+  - {id: viersen, label: Viersen, parent: nrw, aliases: [Viersen]}
+  - {id: wesel, label: Kreis Wesel, parent: nrw, aliases: [Wesel, Kreis Wesel]}
+  - {id: moenchengladbach, label: Mönchengladbach, parent: nrw, aliases: [Mönchengladbach]}
+  - {id: remscheid, label: Remscheid, parent: nrw, aliases: [Remscheid]}
+  - {id: solingen, label: Solingen, parent: nrw, aliases: [Solingen]}
+  - {id: wuppertal, label: Wuppertal, parent: nrw, aliases: [Wuppertal, Stadt Wuppertal]}
+  - {id: hilden, label: Hilden, parent: nrw, aliases: [Hilden]}
+  - {id: ratingen, label: Ratingen, parent: nrw, aliases: [Ratingen]}
+  - {id: langenfeld, label: Langenfeld, parent: nrw, aliases: [Langenfeld]}
+  - {id: wuelfrath, label: Wülfrath, parent: nrw, aliases: [Wülfrath]}

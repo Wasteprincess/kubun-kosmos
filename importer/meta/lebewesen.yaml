@@ -1,0 +1,32 @@
+# Meta-Kubun Lebewesen (O-Nio)
+# Gruppen für Tiere, damit Schädlinge der Villager (Freitext, deutsch) und Gegner (englisch, wissenschaftlich)
+# auf dieselben Objekte zeigen. Pflanzen der Villager werden automatisch als Objekte angelegt (autocreate).
+id: lebewesen
+label: Lebewesen
+item_label: Lebewesen
+autocreate: true
+autocreate_parent: pflanzen
+objects:
+  - {id: pflanzen, label: Pflanzen}
+  - {id: tiere, label: Tiere}
+  - {id: pilze, label: Pilze & Krankheiten, patterns: ['pilz', 'fäule', 'welke', 'schimmel', 'mehltau', 'anthraknose', 'blattflecken', 'rost', 'krankheit', 'bayoud', 'phytophthora', 'virus', 'bakteri', 'xylella', 'krebs', 'hernie', 'hexenbesen', 'schwärze', 'rußtau', 'aspergillus', 'botrytis', 'fusarium', 'alternaria', 'septoria']}
+  - {id: insekten, label: Insekten, parent: tiere}
+  - {id: blattlaeuse, label: Blatt- und Schildläuse, parent: insekten, patterns: ['laus', 'läuse', 'blattfloh', 'blattflöhe', 'weiße fliege', 'mottenschildlaus']}
+  - {id: kaefer, label: Käfer, parent: insekten, patterns: ['käfer', 'beetle', 'engerling', 'rüssler', 'buprestidae', 'cicindel', 'brachinini', 'carabus', 'xestobium', 'pyrophorus', 'bohrer', 'stecher', 'aphthona', 'pityogenes']}
+  - {id: drahtwuermer, label: Schnellkäfer & Drahtwürmer, parent: kaefer, patterns: ['drahtwurm', 'drahtwürmer', 'click beetle', 'pyrophorus']}
+  - {id: fliegen, label: Fliegen & Mücken, parent: insekten, patterns: ['fliege', '\bfly\b', 'mücke', 'mosquito', 'culicidae', 'scathophaga', 'ephydr', 'chionea', 'minierfliegen']}
+  - {id: zikaden, label: Zikaden, parent: insekten, patterns: ['zikade', 'cicada', 'spittlebug', 'cercopoidea', 'cicadidae', 'amrasca']}
+  - {id: wanzen, label: Wanzen, parent: insekten, patterns: ['wanze', 'bug\b', 'bugs\b', 'gerridae', 'water strider']}
+  - {id: falter, label: Schmetterlinge & Motten, parent: insekten, patterns: ['motte', 'moth', 'falter', 'raupe', 'weißling', 'eule', 'zünsler', 'orangeworm', 'pickleworm', 'zweigringler', 'psychidae', 'samia', 'coleophora', 'wickler', 'heerwurm', 'kapselwurm', 'bläuling', 'glasflügler', 'minierer', 'blossomworm']}
+  - {id: heuschrecken, label: Heuschrecken & Grillen, parent: insekten, patterns: ['heuschreck', 'locust', 'grasshopper', 'cricket', 'grille', 'schistocerca', 'oedipoda', 'gryllotalp']}
+  - {id: termiten, label: Termiten & Ameisen, parent: insekten, patterns: ['termit', 'isoptera', 'ameise', '\bant\b', 'cataglyphis']}
+  - {id: hautfluegler, label: Wespen & Bienen, parent: insekten, patterns: ['wespe', 'wasp', 'bembix', 'biene', 'hummel']}
+  - {id: libellen, label: Libellen & Netzflügler, parent: insekten, patterns: ['libelle', 'darter', 'crocothemis', 'lacewing', 'chrysopid', 'antlion', 'myrmeleont', 'caddisfly', 'trichoptera']}
+  - {id: thripse, label: Thripse, parent: insekten, patterns: ['thrips']}
+  - {id: springschwaenze, label: Springschwänze, parent: insekten, patterns: ['springschw', 'collembola', 'snow flea', 'erdfl']}
+  - {id: leuchtkaefer, label: Glühwürmchen, parent: kaefer, patterns: ['firefly', 'photinus', 'glühwürm']}
+  - {id: spinnentiere, label: Spinnentiere & Milben, parent: tiere, patterns: ['milbe', 'spinne', 'spider']}
+  - {id: nematoden, label: Fadenwürmer, parent: tiere, patterns: ['nematode', 'älchen']}
+  - {id: schnecken, label: Schnecken, parent: tiere, patterns: ['schnecke']}
+  - {id: voegel, label: Vögel, parent: tiere, patterns: ['vögel', 'vogel']}
+  - {id: saeugetiere, label: Säugetiere, parent: tiere, patterns: ['hirsch', 'elch', 'maus', 'mäuse', 'wühlmaus', 'ratte', 'kaninchen', 'wildschwein', 'affen']}

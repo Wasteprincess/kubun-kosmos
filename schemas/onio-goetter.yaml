@@ -1,0 +1,28 @@
+# Kubun-Schema: O-Nio Götter (O-Nio Götter Master, Tabs Götter und Beziehungen)
+id: onio-goetter
+label: O-Nio Götter
+item_label: Gott
+group: O-Nio
+source: {reader: onio_goetter, file: sheets/goetter.xlsx, sheet: Götter, drive_id: 1EU60FCMuo41cwpt4QkJOqxBXGe8chrv0286Un5SCcqI}
+id_column: id
+title: Codename
+subtitle: [phenomenon, group]
+search: [Codename, phenomenon]
+properties:
+  - {key: phenomenon, label: Phänomen, column: Phänomen, type: string, weight: 0}
+  - {key: side, label: Seite, column: Seite, type: enum, weight: 1}
+  - {key: group, label: Gruppe, column: Gruppe, type: enum, weight: 2}
+  - {key: gender, label: Geschlecht, column: Geschlecht, type: enum, weight: 1}
+  - {key: age, label: Alter, column: Alter, type: enum, order: [Baby, Child, Pre-Teen, Teenager, Grown-Up, Older, Alien], weight: 1}
+  - {key: region, label: Region, column: Region, type: links, meta: ort, weight: 1}
+  - {key: tropes, label: Tropes, column: tropes, type: links, meta: thema, meta_parent: g-trope, weight: 1}
+  - {key: rank, label: Sterne, column: 'Rang (Sterne)', type: int, min: 1, max: 5, weight: 1}
+  - {key: relations, label: Beziehungen, column: relations, type: kubunlink, target: onio-goetter, match: id, weight: 1}
+  - {key: villagers, label: Villager, column: villagers, type: kubunlink, target: onio-villager, match: id, weight: 0, provenance: Rückverweis}
+sections:
+  - {id: who, label: Figur, keys: [phenomenon, gender, age, region, rank]}
+  - {id: world, label: Welt, keys: [side, group, villagers]}
+  - {id: story, label: Geschichte, keys: [tropes, relations]}
+regions: {key: group, max: 10, min_members: 4}
+poles:
+  keys: [age, gender, side]

@@ -1,0 +1,30 @@
+# Kubun-Schema: HEYA-Sticker (HEYA Stickers META Labels, Tab Type Object)
+id: heya-sticker
+label: HEYA Sticker
+item_label: Sticker
+group: HEYA
+source: {reader: heya, file: sheets/heya.xlsx, sheet: Type Object, drive_id: 1-Z0rhXI-iYyl5Q_MubX1u-eSyH3uPidf4Ba9trWrSQs}
+id_column: id
+title: title
+subtitle: [subtype, archetype]
+search: [title, brand]
+properties:
+  - {key: subtype, label: Gegenstand, column: subtypes, type: links, weight: 2}
+  - {key: combined, label: Kombiniert mit, column: combined, type: links, weight: 1, empty: hide}
+  - {key: archetype, label: Archetyp, column: archetype, type: enum, weight: 1}
+  - {key: household, label: Haushaltsbereich, column: household, type: links, weight: 1}
+  - {key: domain, label: Lebensbereich, column: domain, type: links, meta: thema, weight: 1}
+  - {key: function, label: Funktion, column: 'Form Function', type: enum, weight: 1, empty: hide}
+  - {key: color, label: Hauptfarbe, column: color, type: links, weight: 1, empty: hide}
+  - {key: shade, label: Helligkeit, column: Shade, type: enum, weight: 1, empty: hide}
+  - {key: material, label: Material, column: material, type: links, meta: material, weight: 1, empty: hide}
+  - {key: brand, label: Marke/Symbol, column: 'Company/Logo/Symbol', type: string, weight: 0, empty: hide}
+  - {key: brandtype, label: Markentyp, column: 'Company Type', type: enum, weight: 1, empty: hide}
+sections:
+  - {id: what, label: Gegenstand, keys: [subtype, combined, archetype, function]}
+  - {id: where, label: Bereich, keys: [household, domain]}
+  - {id: look, label: Aussehen, keys: [color, shade, material]}
+  - {id: brand, label: Marke, keys: [brand, brandtype]}
+regions: {key: household, first: true, max: 8, min_members: 6}
+poles:
+  keys: [archetype, household, domain]

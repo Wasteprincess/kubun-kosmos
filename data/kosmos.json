@@ -1,0 +1,138 @@
+{
+ "generated": "2026-12-05T13:21:19+00:00",
+ "kubuns": [
+  {
+   "id": "filme",
+   "label": "Filme",
+   "itemLabel": "Film",
+   "group": "Medien",
+   "count": 336,
+   "metas": [
+    "genre",
+    "ort",
+    "thema"
+   ]
+  },
+  {
+   "id": "heya-sticker",
+   "label": "HEYA Sticker",
+   "itemLabel": "Sticker",
+   "group": "HEYA",
+   "count": 191,
+   "metas": [
+    "material",
+    "thema"
+   ]
+  },
+  {
+   "id": "muell-ag",
+   "label": "Müll AG Abfälle",
+   "itemLabel": "Abfall",
+   "group": "Müll AG",
+   "count": 222,
+   "metas": [
+    "material",
+    "ort"
+   ]
+  },
+  {
+   "id": "onio-gegner",
+   "label": "O-Nio Gegner",
+   "itemLabel": "Gegner",
+   "group": "O-Nio",
+   "count": 28,
+   "metas": [
+    "lebewesen"
+   ]
+  },
+  {
+   "id": "onio-goetter",
+   "label": "O-Nio Götter",
+   "itemLabel": "Gott",
+   "group": "O-Nio",
+   "count": 72,
+   "metas": [
+    "ort",
+    "thema"
+   ]
+  },
+  {
+   "id": "onio-villager",
+   "label": "O-Nio Villager",
+   "itemLabel": "Villager",
+   "group": "O-Nio",
+   "count": 101,
+   "metas": [
+    "lebewesen",
+    "ort"
+   ]
+  },
+  {
+   "id": "spiele",
+   "label": "Spiele (ludov)",
+   "itemLabel": "Spiel",
+   "group": "Medien",
+   "count": 239,
+   "metas": [
+    "genre",
+    "ort"
+   ]
+  }
+ ],
+ "metas": [
+  {
+   "id": "genre",
+   "label": "Genre",
+   "count": 46,
+   "used": 46,
+   "kubuns": [
+    "filme",
+    "spiele"
+   ]
+  },
+  {
+   "id": "lebewesen",
+   "label": "Lebewesen",
+   "count": 120,
+   "used": 120,
+   "kubuns": [
+    "onio-gegner",
+    "onio-villager"
+   ]
+  },
+  {
+   "id": "material",
+   "label": "Material",
+   "count": 21,
+   "used": 21,
+   "kubuns": [
+    "heya-sticker",
+    "muell-ag"
+   ]
+  },
+  {
+   "id": "ort",
+   "label": "Ort",
+   "count": 89,
+   "used": 72,
+   "kubuns": [
+    "filme",
+    "muell-ag",
+    "onio-goetter",
+    "onio-villager",
+    "spiele"
+   ]
+  },
+  {
+   "id": "thema",
+   "label": "Thema",
+   "count": 298,
+   "used": 297,
+   "kubuns": [
+    "filme",
+    "heya-sticker",
+    "onio-goetter"
+   ]
+  }
+ ]
+}

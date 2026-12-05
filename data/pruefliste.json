@@ -1,0 +1,247 @@
+{
+ "hinweis": "Werte ohne Meta-Objekt. Lösung: Alias oder Muster in importer/meta/<meta>.yaml ergänzen.",
+ "schema_probleme": [
+  "onio-villager.god: 'ZODAC' nicht in onio-goetter gefunden (Afrikanischer Affenbrotbaum / Baobab (Gegenschein))",
+  "onio-villager.god: 'HALO' nicht in onio-goetter gefunden (Schmalblättriges Weidenröschen / Fireweed (Light Pillars))"
+ ],
+ "eintraege": [
+  {
+   "meta": "lebewesen",
+   "wert": "Wichtige Schädlinge",
+   "kubun": "onio-villager",
+   "objekt": "Pistazie (BREEZY)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Botryosphaeria-Rispen-",
+   "kubun": "onio-villager",
+   "objekt": "Pistazie (BREEZY)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "die Aflatoxine bilden",
+   "kubun": "onio-villager",
+   "objekt": "Pistazie (BREEZY)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "der die Erträge um bis zu 90 % senken kann",
+   "kubun": "onio-villager",
+   "objekt": "Chili (SPARK)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "in der Quelle nur im Literaturtitel genannt)",
+   "kubun": "onio-villager",
+   "objekt": "Dattelpalme (MORGANA)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Spross-",
+   "kubun": "onio-villager",
+   "objekt": "Okra (NADO)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Neltumius)",
+   "kubun": "onio-villager",
+   "objekt": "Honig-Mesquite (DUSTY)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Mistel (Phoradendron",
+   "kubun": "onio-villager",
+   "objekt": "Honig-Mesquite (DUSTY)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Parasit)",
+   "kubun": "onio-villager",
+   "objekt": "Honig-Mesquite (DUSTY)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "nicht separat geprüft)",
+   "kubun": "onio-villager",
+   "objekt": "Vanille (NEPH)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Vorschlag",
+   "kubun": "onio-villager",
+   "objekt": "Wassermelone (DEW)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Kaum dokumentiert",
+   "kubun": "onio-villager",
+   "objekt": "Eiskraut (GLOW)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "nicht separat geprüft)",
+   "kubun": "onio-villager",
+   "objekt": "Preiselbeere (GLORY)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Kaum Spezialschädlinge",
+   "kubun": "onio-villager",
+   "objekt": "Buchweizen (CRYOCRACK)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Wenig erforscht",
+   "kubun": "onio-villager",
+   "objekt": "Moltebeere (CRYOGEN)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Spätfröste in der Blüte",
+   "kubun": "onio-villager",
+   "objekt": "Moltebeere (CRYOGEN)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "bohrt in Stiele",
+   "kubun": "onio-villager",
+   "objekt": "Rhabarber (DEFORMA)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Krone",
+   "kubun": "onio-villager",
+   "objekt": "Rhabarber (DEFORMA)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Wurzeln)",
+   "kubun": "onio-villager",
+   "objekt": "Rhabarber (DEFORMA)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Kapern sind Wirtspflanze)",
+   "kubun": "onio-villager",
+   "objekt": "Kaper (CRUNCH)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "lebewesen",
+   "wert": "Nahezu schädlingsfrei",
+   "kubun": "onio-villager",
+   "objekt": "Ginkgo (PAC)",
+   "eigenschaft": "Schädlinge"
+  },
+  {
+   "meta": "ort",
+   "wert": "Northern Hemisphere",
+   "kubun": "onio-goetter",
+   "objekt": "CRYOMARM",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Northern Hemisphere",
+   "kubun": "onio-villager",
+   "objekt": "Wacholder (CRYOMARM)",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Gemäßigte und kontinentale Zonen, besonders Spätfröste im Frühjahr",
+   "kubun": "onio-villager",
+   "objekt": "Feldsalat (Cold Snap)",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Ruhige, warme Meere bei Sonnenauf- und -untergang (untere Luftspiegelung über warmem Wasser), weltweit",
+   "kubun": "onio-villager",
+   "objekt": "Flaschenkürbis / Kalebasse (Etruscan Vase Effect (The Omega Sun))",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Heiße, flache Flächen: Wüsten, Straßen, Salzpfannen (z. B. Kalahari)",
+   "kubun": "onio-villager",
+   "objekt": "Horngurke / Kiwano (Puddle Illusion)",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Weltweit; gehäuft in der Denver Convergence Vorticity Zone (Colorado, High Plains), Name aus den Florida Keys",
+   "kubun": "onio-villager",
+   "objekt": "Prärierübe / Tinpsila (Landspout)",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Weltweit bei sonnigem Wetter mit Konvektion",
+   "kubun": "onio-villager",
+   "objekt": "Blumenkohl (Cumulus)",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Weltweit; dunkle Regenwolken besonders in Monsunregionen",
+   "kubun": "onio-villager",
+   "objekt": "Jambolan / Jamun (Nimbus)",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Dunkle Tropennächte nach Sonnenuntergang oder vor Sonnenaufgang, Wüsten und Hochland",
+   "kubun": "onio-villager",
+   "objekt": "Kolanuss (ZODAC)",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Nur unter sehr dunklem Himmel, gegenüber der Sonne",
+   "kubun": "onio-villager",
+   "objekt": "Afrikanischer Affenbrotbaum / Baobab (Gegenschein)",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Weltweit bei dünnen Wolken vor Sonne oder Mond",
+   "kubun": "onio-villager",
+   "objekt": "Passionsfrucht / Maracuja (Corona)",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Eiskristallwolken (Zirrus), besonders in kalten Regionen und Polargebieten",
+   "kubun": "onio-villager",
+   "objekt": "Ringelblume (HALO)",
+   "eigenschaft": "Region"
+  },
+  {
+   "meta": "ort",
+   "wert": "Kalte, windstille Nächte mit Eiskristallen: Nordeuropa, Kanada, Russland",
+   "kubun": "onio-villager",
+   "objekt": "Schmalblättriges Weidenröschen / Fireweed (Light Pillars)",
+   "eigenschaft": "Region"
+  }
+ ]
+}

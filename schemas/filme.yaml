@@ -1,0 +1,31 @@
+# Kubun-Schema: Filme (Testdatensatz aus dem Demonstrator)
+# Format siehe docs/SCHEMA.md
+id: filme
+label: Filme
+item_label: Film
+group: Medien
+source: {reader: films_json, file: films/films.json}
+id_column: id
+title: title
+subtitle: [year, runtime, directors]
+search: [title, directors, cast]
+center: Arrival
+note: "Testdaten aus dem Gedächtnis zusammengestellt und nicht geprüft."
+properties:
+  - {key: year, label: Jahr, column: year, type: int, min: 1920, max: 2030, weight: 1}
+  - {key: runtime, label: Laufzeit, column: runtime, type: int, unit: min, min: 60, max: 240, weight: 1}
+  - {key: genres, label: Genres, column: genres, type: links, meta: genre, weight: 1}
+  - {key: tags, label: Themen, column: tags, type: links, meta: thema, weight: 1}
+  - {key: directors, label: Regie, column: directors, type: links, weight: 1}
+  - {key: cast, label: Besetzung, column: cast, type: links, weight: 1}
+  - {key: countries, label: Länder, column: countries, type: links, meta: ort, weight: 1}
+  - {key: language, label: Sprache, column: language, type: enum, weight: 1}
+  - {key: format, label: Format, column: format, type: enum, weight: 1}
+sections:
+  - {id: details, label: Details, keys: [genres, year, runtime, language, format, countries]}
+  - {id: people, label: Personen, keys: [directors, cast]}
+  - {id: themes, label: Themen, keys: [tags]}
+regions: {key: genres, first: true, max: 9, min_members: 8}
+poles:
+  keys: [genres, tags]
+  defaults: {n: 'genres=genre:fantasy', e: 'genres=genre:scifi', s: 'genres=genre:mystery', w: 'genres=genre:komoedie'}

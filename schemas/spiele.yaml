@@ -1,0 +1,32 @@
+# Kubun-Schema: Videospiele aus dem ludov-GameXperience-Datensatz (24 CSV-Tabellen im Drive-Ordner KUBUN)
+id: spiele
+label: Spiele (ludov)
+item_label: Spiel
+group: Medien
+source:
+  reader: ludov_csv
+  dir: ludov
+  drive_folder: 1ACPhLGoNDDTDtP08lO7oA2s3WzZHr4xB
+id_column: gameId
+title: title
+subtitle: [year, platform, publishers]
+search: [title, publishers]
+note: "Quelle: ludov GameXperience (Université de Montréal), Stand 2019. Spielweise und Perspektive aus den MobyGames-Genres."
+properties:
+  - {key: year, label: Jahr, column: year, type: int, min: 1975, max: 2020, weight: 1}
+  - {key: playtime, label: Spielzeit, column: averagePlaytime, type: int, unit: min, min: 0, max: 1500, weight: 1, empty_values: [0]}
+  - {key: genres, label: Genres, column: genres, type: links, meta: genre, weight: 2}
+  - {key: setting, label: Schauplatz, column: setting, type: links, meta: ort, weight: 1, empty: hide}
+  - {key: style, label: Spielweise, column: style, type: links, weight: 1}
+  - {key: platform, label: Plattform, column: platform, type: enum, weight: 1}
+  - {key: publishers, label: Publisher, column: publishers, type: links, weight: 1}
+  - {key: country, label: Land, column: country, type: links, meta: ort, weight: 1}
+  - {key: players, label: Spielmodus, column: players, type: links, weight: 1}
+  - {key: selection, label: Auswahlkriterium, column: selection, type: enum, weight: 0}
+sections:
+  - {id: details, label: Details, keys: [genres, year, playtime, platform, players]}
+  - {id: play, label: Spielweise, keys: [style, setting]}
+  - {id: origin, label: Herkunft, keys: [publishers, country, selection]}
+regions: {key: genres, first: true, max: 8, min_members: 8}
+poles:
+  keys: [genres, style]

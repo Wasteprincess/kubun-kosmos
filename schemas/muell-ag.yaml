@@ -1,0 +1,25 @@
+# Kubun-Schema: Müll-AG-Abfalldatenbank (Feuerschatten's Ultimate Müll AG MASTER, Tab Default-Texts Master)
+# Ein Objekt je ID; Zeilen mit "other bin" werden zu "Andere Tonnen" zusammengefasst.
+id: muell-ag
+label: Müll AG Abfälle
+item_label: Abfall
+group: Müll AG
+source: {reader: muell_ag, file: sheets/muell_master.xlsx, sheet: Default-Texts Master, drive_id: 1wv8IQG9ohGv007DaEgNOLcv_X8cJiyxUVKnKNwx_EcM}
+id_column: id
+title: name
+subtitle: [bin, material]
+search: [name]
+properties:
+  - {key: bin, label: Tonne (neutral), column: bin, type: enum, weight: 2}
+  - {key: other_bins, label: Andere Tonnen, column: other_bins, type: links, weight: 1, empty: dim}
+  - {key: material, label: Material, column: material, type: links, meta: material, weight: 2, provenance: abgeleitet}
+  - {key: agreement, label: Einigkeit der Städte, column: agreement, type: float, unit: '%', min: 0, max: 100, weight: 1}
+  - {key: deviating, label: Abweichende Städte, column: deviating, type: links, meta: ort, weight: 1, empty: dim}
+  - {key: cities, label: Städte gesamt, column: cities, type: int, min: 0, max: 18, weight: 0}
+sections:
+  - {id: bin, label: Entsorgung, keys: [bin, other_bins, agreement, deviating, cities]}
+  - {id: stuff, label: Stoff, keys: [material]}
+regions: {key: bin, max: 7, min_members: 8}
+poles:
+  keys: [bin, material]
+  defaults: {n: 'bin=Biotonne', e: 'bin=Gelbe Tonne', s: 'bin=Recyclinghof', w: 'bin=Papiertonne'}

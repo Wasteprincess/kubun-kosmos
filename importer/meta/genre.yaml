@@ -1,0 +1,61 @@
+# Meta-Kubun Genre und Gattung
+# Jedes Objekt: id, label, parent (optional), aliases (exakte Schreibweisen aus den Quellen)
+# Ähnlichkeit: gleiches Elternobjekt = Geschwister (0,6), Eltern/Kind (0,7); dazu Ko-Vorkommen in den Daten.
+id: genre
+label: Genre
+item_label: Genre
+autocreate: false   # unbekannte Werte landen in der Prüfliste
+objects:
+  # Gruppen
+  - {id: g-spannung, label: Spannung}
+  - {id: g-spekulativ, label: Spekulatives}
+  - {id: g-action, label: Action & Abenteuer}
+  - {id: g-leben, label: Leben & Gefühl}
+  - {id: g-denken, label: Denken & Planen}
+  - {id: g-erzaehlen, label: Erzählformen}
+  # Spannung
+  - {id: thriller, label: Thriller, parent: g-spannung, aliases: [Thriller]}
+  - {id: krimi, label: Krimi, parent: g-spannung, aliases: [Krimi, Crime]}
+  - {id: mystery, label: Mystery & Detektiv, parent: g-spannung, aliases: [Mystery, Detective / Mystery]}
+  - {id: spionage, label: Spionage, parent: g-spannung, aliases: [Spy / Espionage]}
+  - {id: stealth, label: Stealth, parent: g-spannung, aliases: [Stealth]}
+  # Spekulatives
+  - {id: fantasy, label: Fantasy, parent: g-spekulativ, aliases: [Fantasy]}
+  - {id: scifi, label: Science-Fiction, parent: g-spekulativ, aliases: [Science-Fiction, Sci-Fi / Futuristic, Space Flight]}
+  - {id: cyberpunk, label: Cyberpunk, parent: g-spekulativ, aliases: [Cyberpunk / Dark Sci-Fi]}
+  - {id: steampunk, label: Steampunk, parent: g-spekulativ, aliases: [Steampunk]}
+  - {id: postapo, label: Postapokalypse, parent: g-spekulativ, aliases: [Post-Apocalyptic]}
+  - {id: horror, label: Horror, parent: g-spekulativ, aliases: [Horror, Survival Horror]}
+  - {id: mecha, label: Mecha, parent: g-spekulativ, aliases: [Mecha / Giant Robot]}
+  # Action & Abenteuer
+  - {id: action, label: Action, parent: g-action, aliases: [Action, Action RPG]}
+  - {id: abenteuer, label: Abenteuer, parent: g-action, aliases: [Abenteuer, Adventure]}
+  - {id: western, label: Western, parent: g-action, aliases: [Western]}
+  - {id: krieg, label: Krieg, parent: g-action, aliases: [Kriegsfilm, War, World War II, World War I, Wargame, Cold War, Interwar]}
+  - {id: shooter, label: Shooter, parent: g-action, aliases: [Shooter, Rail Shooter]}
+  - {id: kampf, label: Kampf, parent: g-action, aliases: [Fighting, Boxing, Martial Arts]}
+  - {id: plattform, label: Jump & Run, parent: g-action, aliases: [Platform, Metroidvania]}
+  - {id: arcade, label: Arcade, parent: g-action, aliases: [Arcade]}
+  - {id: rennen, label: Rennen & Fahren, parent: g-action, aliases: [Racing / Driving, Street Racing, Motorcycle, Vehicle Simulator, Flight / Aviation, Naval / Watercraft, Train]}
+  - {id: piraten, label: Piraten, parent: g-action, aliases: [Sea Pirates/Caribbean]}
+  # Leben & Gefühl
+  - {id: drama, label: Drama, parent: g-leben, aliases: [Drama]}
+  - {id: romanze, label: Romanze, parent: g-leben, aliases: [Romanze, Romance]}
+  - {id: komoedie, label: Komödie, parent: g-leben, aliases: [Komödie, Comedy]}
+  - {id: familie, label: Familie, parent: g-leben, aliases: [Familie]}
+  - {id: biografie, label: Biografie, parent: g-leben, aliases: [Biografie]}
+  - {id: historie, label: Historie, parent: g-leben, aliases: [Historie, Historical Events, Medieval, Classical antiquity, Industrial Age, Contemporary]}
+  - {id: musik, label: Musik, parent: g-leben, aliases: [Musik, Musical, Music / Rhythm]}
+  - {id: sport, label: Sport, parent: g-leben, aliases: [Sport, Sports, Football (American)]}
+  # Denken & Planen
+  - {id: puzzle, label: Puzzle, parent: g-denken, aliases: [Puzzle, Puzzle elements, Puzzle-solving, Tile Matching Puzzle]}
+  - {id: strategie, label: Strategie, parent: g-denken, aliases: [Strategy, Strategy/Tactics, 4X, Tower Defense, Turn-based, Real-Time]}
+  - {id: simulation, label: Simulation, parent: g-denken, aliases: [Simulation, Managerial / Business Simulation, City Building / Construction Simulation]}
+  - {id: rollenspiel, label: Rollenspiel, parent: g-denken, aliases: [Role-playing, Role-Playing (RPG), RPG Elements]}
+  - {id: lernen, label: Lernspiel, parent: g-denken, aliases: [Educational, Mental training]}
+  - {id: party, label: Party & Quiz, parent: g-denken, aliases: [Party Game, Game Show / Trivia / Quiz, Mini-Games, Board Game]}
+  # Erzählformen
+  - {id: textadventure, label: Textadventure, parent: g-erzaehlen, aliases: [Interactive Fiction / Text Adventure, Text Parser]}
+  - {id: grafikadventure, label: Grafik-Adventure, parent: g-erzaehlen, aliases: [Graphic Adventure, Point and Select]}
+  - {id: visualnovel, label: Visual Novel, parent: g-erzaehlen, aliases: [Visual Novel]}
+  - {id: fmv, label: Interaktiver Film, parent: g-erzaehlen, aliases: [Full motion video, Quick Time Events (QTEs), Cinematic camera]}

@@ -1,0 +1,7 @@
+raw/
+node_modules/
+__pycache__/
+*.pyc
+.env
+service-account*.json
+api/dist/

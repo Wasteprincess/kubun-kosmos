@@ -1,0 +1,33 @@
+# Meta-Kubun Material
+# Müll-AG-Gegenstände haben keine Materialspalte: dort leitet der Importer das Material
+# über patterns aus dem Namen ab (Herkunft "abgeleitet", Konfidenz 0,6), ersatzweise aus der Tonne (bin_fallback).
+id: material
+label: Material
+item_label: Material
+autocreate: false
+objects:
+  - {id: papier-pappe, label: Papier & Pappe}
+  - {id: papier, label: Papier, parent: papier-pappe, aliases: [Paper, Papier], patterns: ['papier', 'zeitung', 'katalog', 'broschür', 'heft', 'buch', 'bücher', 'comic', 'poster', 'briefumschl', 'servietten', 'klopapier', 'tapete', 'foto', 'einlegepapiere', 'tüte', 'umschl']}
+  - {id: pappe, label: Pappe & Karton, parent: papier-pappe, aliases: [Carton, Karton, Pappe], patterns: ['karton', 'schachtel', 'pappe', 'faltverpack', 'eierkarton']}
+  - {id: verbund, label: Verbundstoff, parent: papier-pappe, aliases: [Beschichtetes Papier], patterns: ['beschichtet', 'milchtüte', 'safttüte', 'mit plastikeinlage', 'getränkekarton', 'thermopapier', 'blaupapier', 'carbon']}
+  - {id: kunststoff, label: Kunststoff, aliases: [Plastic, Kunststoff, Plastik], patterns: ['kunststoff', 'plastik', 'folie', 'joghurtbecher', 'margarinebecher', 'blister', 'styropor', 'kanister', 'eimer', 'spülmittelflasche', 'tragetasche', 'cd', 'dvd', 'disketten', 'kassette', 'schallplatte', 'tonbänder', 'kugelschreiber', 'filzstift', 'füller', 'kaffeekapsel', 'linoleum', 'luftmatratze', 'puppen', 'spielzeug', 'regenmantel', 'kunstleder', 'tube', 'klebeband', 'gaffa', 'etikett', 'verpackung', 'einweggeschirr', 'einmalgeschirr', 'gartenschlauch', 'schraubverschl', 'nylon', 'feuerzeug', 'zahnbürste', 'grüner-punkt', 'dias', 'filme', 'ohrenstäbchen']}
+  - {id: metall, label: Metall, aliases: [Metal, Metall], patterns: ['metall', 'blech', 'dose', 'nägel', 'schraube', 'werkzeug', 'hammer', 'gartenschere', 'zahnrad', 'hebel', 'kronkorken', 'rasierklinge', 'zündkerze', 'pfanne', 'töpfe', 'backform', 'rührschüssel', 'sprühdose', 'antenne']}
+  - {id: aluminium, label: Aluminium, parent: metall, aliases: [Aluminium], patterns: ['alu', 'joghurtdeckel']}
+  - {id: kupfer, label: Kupfer & Messing, parent: metall, patterns: ['kupfer', 'messing']}
+  - {id: stahl, label: Stahl, parent: metall, patterns: ['stahl']}
+  - {id: glas, label: Glas, aliases: [Crystal, Glas], patterns: ['glas', 'kristall', 'glühbirne', 'spiegel', 'objektiv', 'brille', 'fernglä']}
+  - {id: keramik, label: Keramik & Porzellan, aliases: [Ceramic, Keramik], patterns: ['keramik', 'porzellan', 'geschirr', 'tontöpfe', 'gips']}
+  - {id: holz, label: Holz, aliases: [Wood, Holz], patterns: ['holz', 'bretter', 'spanplatte', 'sägemehl', 'obststeige', 'weidenk', 'zweig']}
+  - {id: textil, label: Textil & Leder, aliases: [Cloth, Textil, Fabric], patterns: ['textil', 'lumpen', 'stoff', 'jute', 'teppich', 'kuscheltier', 'hosenträger', 'putztücher', 'schuhe', 'fussmatte', 'felle', 'federn', 'watte', 'verband', 'pflaster', 'damenbinde', 'tampon', 'windel']}
+  - {id: gummi, label: Gummi, aliases: [Rubber], patterns: ['gummi', 'fahrradschlauch', 'wärmeflasche', 'radiergummi', 'kaugummi', 'fahrradsattel', 'inlineskates', 'rollschuhe', 'skateboard']}
+  - {id: organisch, label: Organisch, aliases: [Organic]}
+  - {id: lebensmittel, label: Lebensmittel, parent: organisch, patterns: ['speise', 'brot', 'käse', 'wurst', 'fleisch', 'fisch', 'knochen', 'obst', 'gemüse', 'schale', 'eier', 'kaffeesatz', 'teebeutel', 'lebensmittel', 'nahrungsmittel', 'nuss']}
+  - {id: pflanzlich, label: Pflanzenmaterial, parent: organisch, patterns: ['pflanze', 'laub', 'gras', 'garten', 'blumen', 'samen', 'holzwolle', 'naturschwamm', 'blumenerde']}
+  - {id: koerper, label: Haare & Nägel, parent: organisch, patterns: ['haare', 'fingernägel']}
+  - {id: lack, label: Farbe & Lack, aliases: [Paint, Lack]}
+  - {id: mineralisch, label: Mineralisch, patterns: ['asche', 'ruß', 'erde', 'tierstreu mineral', 'kehricht', 'staubsauger', 'kerzen', 'kippe']}
+  - {id: elektro, label: Elektro & Batterie, patterns: ['batterie', 'elektro', 'kabel', 'haushaltsgerät', 'taschenlampe', 'uhr', 'thermoskanne']}
+bin_fallback:
+  Biotonne: organisch
+  Papiertonne: papier
+  Gelbe Tonne: kunststoff

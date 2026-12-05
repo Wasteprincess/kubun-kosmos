@@ -1,0 +1,25 @@
+# Meta-Kubun Thema, Motiv und Trope
+# Film-Themen und Götter-Tropes werden automatisch angelegt (autocreate); HEYA-Domänen werden über Aliase
+# auf deutsche Themen gelegt, damit z. B. "Music" (Sticker) und "Musik" (Film) dasselbe Objekt sind.
+id: thema
+label: Thema
+item_label: Thema
+autocreate: true
+objects:
+  - {id: g-trope, label: Tropes (Figuren)}
+  - {id: wissen, label: Wissen & Lernen, aliases: [LearningKnowledge, Knowledge, Schule und Uni]}
+  - {id: unterhaltung, label: Unterhaltung, aliases: [Entertainment]}
+  - {id: soziales, label: Soziale Verbindung, aliases: [SocialConnection, Social Networks]}
+  - {id: geld, label: Geld & Finanzen, aliases: [Finance, Banking]}
+  - {id: recht, label: Recht & Gesetz, aliases: [Law]}
+  - {id: einkaufen, label: Einkaufen, aliases: [Shopping, Retail]}
+  - {id: nachrichten, label: Nachrichten & Medien, aliases: [NewsCommentary, News]}
+  - {id: musik, label: Musik, aliases: [Musik, Music]}
+  - {id: ordnung, label: Ordnung & Aufbewahrung, aliases: [Storage]}
+  - {id: reisen, label: Reisen, aliases: [Travel, Reise]}
+  - {id: familie, label: Familie, aliases: [Familie, Family]}
+  - {id: freundschaft, label: Freundschaft, aliases: [Freundschaft, Friendship]}
+  - {id: liebe, label: Liebe, aliases: [Liebesgeschichte]}
+  - {id: krieg, label: Krieg, aliases: [Krieg]}
+  - {id: politik, label: Politik, aliases: [Politik]}
+  - {id: kindheit, label: Kindheit, aliases: [Kindheit]}

@@ -1,0 +1,29 @@
+# Kubun-Schema: O-Nio Gegner (O-Nio Gegner Master, Tab Gegner)
+# Ohne Drop-Werte, HP, Notizen und Figma-Notizen.
+id: onio-gegner
+label: O-Nio Gegner
+item_label: Gegner
+group: O-Nio
+source: {reader: onio_gegner, file: sheets/gegner.xlsx, sheet: Gegner, drive_id: 1PmKLasnfJbLNbhCTB3ap8ldw8wmBSNP_jj4994MNOjU}
+id_column: ID
+title: Name
+subtitle: [creature, group]
+search: [Name, latin]
+properties:
+  - {key: creature, label: Tiergruppe, column: creature, type: links, meta: lebewesen, meta_parent: tiere, weight: 2}
+  - {key: latin, label: Wissenschaftlicher Name, column: 'Wiss. Name', type: string, weight: 0}
+  - {key: group, label: Gruppe, column: Gruppe, type: enum, weight: 1}
+  - {key: gods, label: Götter der Gruppe, column: gods, type: kubunlink, target: onio-goetter, match: id, weight: 0, provenance: abgeleitet}
+  - {key: tier, label: Tier-Stufe, column: Tier, type: enum, weight: 1}
+  - {key: rank, label: Rang, column: Rang, type: enum, weight: 1}
+  - {key: kind, label: Gegnertyp, column: kind, type: links, weight: 1}
+  - {key: pest, label: Pflanzenschädling, column: pest, type: bool, label_true: ja, label_false: nein, weight: 1}
+  - {key: prey, label: Befällt Villager, column: prey, type: kubunlink, target: onio-villager, match: id, weight: 0, provenance: abgeleitet}
+  - {key: look, label: Aussehen, column: Look, type: text, weight: 0}
+  - {key: movement, label: Bewegungsmuster, column: Bewegungsmuster, type: text, weight: 0}
+sections:
+  - {id: animal, label: Tier, keys: [creature, latin, pest, look]}
+  - {id: game, label: Im Spiel, keys: [group, gods, tier, rank, kind, movement, prey]}
+regions: {key: group, max: 10, min_members: 3}
+poles:
+  keys: [kind, tier, creature]

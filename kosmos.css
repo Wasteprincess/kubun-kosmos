@@ -1,0 +1,52 @@
+/* Kubun-Kosmos: Ergänzungen zum Kubun-Design (Breadcrumb, Kubun-Wahl, Sprünge, Rückverweise).
+   Nutzt nur die Variablen des Design-Systems aus dem Demonstrator. */
+.kb-logo span#kubunName{display:flex;align-items:center;flex-wrap:nowrap;gap:2px 4px;font-size:15px;line-height:22px;margin-top:4px;max-width:min(560px,calc(100vw - 48px));background:rgba(9,18,27,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:var(--radius-pill);padding:3px 12px 3px 3px;overflow:hidden}
+.crumb{font:inherit;color:var(--ink);background:none;border:0;padding:2px 6px;border-radius:var(--radius-pill);cursor:pointer;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.crumb:hover,.crumb:focus-visible{background:rgba(255,255,255,.14);outline:none}
+.crumb.root{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--ink);padding:1px 8px 1px 7px;font-weight:600}
+.crumb.root .kb-i-chevron{transform:rotate(90deg);opacity:.8}
+.crumb.here{cursor:default;font-weight:600;color:var(--weight)}
+.crumb.here:hover{background:none}
+.kb-logo .sep{opacity:.6;font-size:14px}
+.kosmos-pop{position:absolute;left:24px;top:120px;z-index:30;background:var(--panel);color:var(--ink);border-radius:18px;box-shadow:var(--shadow-panel);padding:16px 18px;width:min(420px,calc(100% - 28px));max-height:calc(100% - 140px);overflow:auto;display:flex;flex-direction:column;gap:10px}
+.kosmos-pop h4{margin:0;font-size:16px}
+.kosmos-pop p{margin:0;color:var(--ink-muted);font-size:14px;line-height:1.4}
+.kgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kgroup b{width:100%;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted);margin-top:4px}
+.kopt{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1.5px solid transparent;border-radius:var(--radius-pill);padding:5px 12px;cursor:pointer;display:inline-flex;gap:8px;align-items:baseline}
+.kopt em{font-style:normal;font-size:12px;color:var(--ink-muted)}
+.kopt:hover,.kopt:focus-visible{border-color:var(--weight);outline:none}
+.kopt.on{border-color:var(--weight);color:var(--weight)}
+.kopt.meta{background:none;border:1.5px dashed var(--rule)}
+.kopt.meta.on,.kopt.meta:hover{border-color:var(--cluster);color:var(--ink)}
+/* Sprung-Knöpfe in der Werte-Zeile */
+.pillrow .jump{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;font:inherit;font-size:14px;color:var(--ink);background:rgba(0,178,142,.16);border:1.5px solid var(--cluster);border-radius:12px;padding:6px 10px;cursor:pointer;text-align:left;flex-wrap:wrap}
+.pillrow .jump .kb-i{color:var(--cluster)}
+.pillrow .jump span{width:100%;font-size:12px;color:var(--ink-muted);padding-left:22px}
+.pillrow .jump:hover,.pillrow .jump:focus-visible{background:rgba(0,178,142,.3);outline:none}
+.kb-val.linked{border-style:solid;box-shadow:inset 0 -2px 0 var(--cluster)}
+.kb-val[disabled]{cursor:default;opacity:.95}
+.kb-props dt small{display:block;font-size:11px;color:var(--ink-muted);font-weight:400;font-style:italic}
+.pillhint.dimmed{opacity:.35}
+.ptext{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+/* Rückverweise im Meta-Kubun */
+.refs{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px}
+.refk{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:14px}
+.refk em{font-style:normal;color:var(--weight);font-weight:600}
+.refl{display:flex;flex-wrap:wrap;gap:6px}
+.refl .more{border-style:dashed}
+.hero.metahero{background:radial-gradient(circle at 30% 40%,rgba(0,178,142,.55),transparent 60%),var(--surface-raised)}
+.herotag{position:absolute;left:16px;bottom:12px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);opacity:.85}
+.hero{position:relative}
+.app.busy .stage{opacity:.55;transition:opacity .2s}
+@media (max-width:760px){
+  .kb-logo span#kubunName{position:fixed;left:14px;top:54px;font-size:14px;max-width:calc(100vw - 28px);margin:0}
+  .app .wbar{top:96px}
+  .app .pole.n{top:150px}
+  .app .searchwrap{top:150px}
+  .app .kb-logo img{height:36px}
+  .kb-logo .crumb:not(.root):not(.here),.kb-logo .sep:not(:last-of-type){display:none}
+  .kosmos-pop{left:14px;top:64px;max-height:calc(100% - 90px)}
+}
+.app .kb-logo{align-items:flex-start}
+.app .kb-logo img{margin-left:2px}

@@ -1,0 +1,44 @@
+# Kubun-Schema: O-Nio Villager (O-Nio Villager Master, Tab Minions)
+# Öffentlich nur beschreibende Spalten; Notizen, Konflikte, Quellen und Status werden nicht exportiert.
+id: onio-villager
+label: O-Nio Villager
+item_label: Villager
+group: O-Nio
+source: {reader: onio_villager, file: sheets/villager.xlsx, sheet: Minions, drive_id: 1o69k6V_7PNsqp3YKD3jn3T4GHSksEBLmKsvY3FPwOlQ}
+id_column: nr
+title: title
+subtitle: [god, growth]
+search: [title, latin, god]
+properties:
+  - {key: plant, label: Pflanze, column: plant_meta, type: links, meta: lebewesen, weight: 1}
+  - {key: latin, label: Lateinischer Name, column: latin, type: string, weight: 0}
+  - {key: god, label: Gott, column: god, type: kubunlink, target: onio-goetter, match: code, weight: 1}
+  - {key: side, label: Seite, column: Seite, type: enum, weight: 1}
+  - {key: group, label: Gruppe, column: Gruppe, type: enum, weight: 1}
+  - {key: region, label: Region, column: region, type: links, meta: ort, weight: 1}
+  - {key: growth, label: Wuchsform, column: 'Wuchsform (Craft-Klasse)', type: enum, weight: 1}
+  - {key: head, label: Kopftyp, column: head, type: enum, weight: 1}
+  - {key: size, label: Größe, column: 'Größenklasse (Wuchsform-Facette)', type: enum, order: [Zwerg, mittel, Riese], weight: 1}
+  - {key: keywords, label: Schlagworte, column: keywords, type: links, weight: 1}
+  - {key: extraversion, label: Extraversion, column: Extraversion, type: int, min: 1, max: 5, weight: 1, section_hint: achsen}
+  - {key: agreeable, label: Verträglichkeit, column: Verträglichkeit, type: int, min: 1, max: 5, weight: 1}
+  - {key: conscientious, label: Gewissenhaftigkeit, column: Gewissenhaftigkeit, type: int, min: 1, max: 5, weight: 1}
+  - {key: sensitive, label: Empfindlichkeit, column: Empfindlichkeit, type: int, min: 1, max: 5, weight: 1}
+  - {key: openness, label: Offenheit, column: Offenheit, type: int, min: 1, max: 5, weight: 1}
+  - {key: pace, label: Tempo, column: Tempo, type: int, min: 1, max: 5, weight: 1}
+  - {key: defense, label: Wehrhaftigkeit, column: defense, type: enum, weight: 1}
+  - {key: pollination, label: Bestäubung, column: pollination, type: enum, weight: 1}
+  - {key: support, label: Braucht Halt, column: Stützbedarf, type: bool, true_values: [braucht Halt], false_values: [frei], label_true: ja, label_false: nein, weight: 1}
+  - {key: pests, label: Schädlinge, column: pests, type: links, meta: lebewesen, autocreate: false, weight: 1}
+  - {key: enemies, label: Gegner im Spiel, column: enemies, type: kubunlink, target: onio-gegner, match: id, weight: 0, provenance: abgeleitet}
+  - {key: facet, label: Facette, column: facet, type: bool, label_true: Facette, label_false: Hauptfigur, weight: 0}
+  - {key: funfact, label: Fun Fact, column: 'Fun Fact (Infobox, EN, max. 2 Sätze)', type: text, weight: 0}
+sections:
+  - {id: plant, label: Pflanze, keys: [plant, latin, growth, head, size, region, pollination, support]}
+  - {id: game, label: Im Spiel, keys: [god, side, group, defense, enemies, facet]}
+  - {id: axes, label: Persönlichkeit, keys: [keywords, extraversion, agreeable, conscientious, sensitive, openness, pace]}
+  - {id: pests, label: Schädlinge, keys: [pests]}
+  - {id: info, label: Fun Fact, keys: [funfact]}
+regions: {key: group, max: 10, min_members: 5}
+poles:
+  keys: [growth, side, size]
