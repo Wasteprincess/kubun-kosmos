@@ -8,7 +8,8 @@
  *  - Listen: gerichteter Tversky-Index (Tversky 1977), Zentrum als Bezugspunkt, Seltenheitsgewicht ln(N / n_x)
  *  - Karte: symmetrische Fassung ½ · (d(a → b) + d(b → a))
  *  - Magnete abgestuft: score = d(z → b) + λ · Σ stärke_c · (1 − sat_c(b)) / |C|
- *  - weiche Treffer über ein Meta-Kubun (opts.sim, Abschnitt 4), nur wenn eine Ähnlichkeitstabelle übergeben wird
+ *  - weiche Treffer über ein Meta-Kubun (opts.sim, Abschnitt 4), nur wenn eine Ähnlichkeitstabelle übergeben wird;
+ *    softPairs legt offen, welche verwandten Werte gezählt haben (Schritt 6, erstes Meta-Kubun Genre)
  *  - Begründung je Eintrag (drei größte Anteile) und Skelett-Ansicht (Abschnitt 6)
  *  - Auswahl ums Zentrum nach Maximal Marginal Relevance (Carbonell und Goldstein 1998) und
  *    Abstecher am Kartenrand, beides über den Regler „Abenteuerlust“ (Abschnitt 5)
@@ -58,19 +59,23 @@
   function kernel(diff, tau) { return 1 - Math.exp(-Math.abs(diff) / tau); }
 
   // Gerichteter Tversky-Index S(A → B), f summiert Gewichte der Werte.
-  // sim (optional): Ähnlichkeit zweier Werte aus dem Meta-Kubun. Ein Wert zählt dann mit max s als gemeinsam,
+  // sim (optional): Ähnlichkeit zweier Werte aus dem Meta-Kubun. Ein Wert x zählt dann mit max s als gemeinsam,
   // der Rest als fehlend bzw. zusätzlich (Konzept 4). Ohne sim nur exakte Treffer.
+  // Seltenheit beim weichen Treffer: der gemeinsame Anteil wiegt min(f(x), f(y)), nicht f(x). Sonst wäre
+  // „Western ≈ Abenteuer“ mehr wert als ein exakter Treffer bei Abenteuer, weil Western seltener ist
+  // (am Filmdatensatz 05.12.2026 geprüft: zog Jurassic Park zu Erbarmungslos). Der fehlende Rest wiegt weiter f(x).
   function tversky(A, B, alpha, beta, f, sim) {
     const setB = new Set(B), setA = new Set(A);
+    // → [s, Gewicht des gemeinsamen Anteils]
     const best = (x, other, otherSet) => {
-      if (otherSet.has(x)) return 1;
-      if (!sim) return 0;
-      let m = 0; for (const y of other) { const v = sim(x, y) || 0; if (v > m) m = v; }
-      return Math.min(1, Math.max(0, m));
+      if (otherSet.has(x)) return [1, f(x)];
+      if (!sim) return [0, f(x)];
+      let m = 0, yy = null; for (const y of other) { const v = sim(x, y) || 0; if (v > m) { m = v; yy = y; } }
+      return [Math.min(1, Math.max(0, m)), yy == null ? f(x) : Math.min(f(x), f(yy))];
     };
     let inter = 0, onlyA = 0, onlyB = 0, nInter = 0;
-    for (const x of setA) { const m = best(x, setB, setB), w = f(x); inter += w * m; onlyA += w * (1 - m); if (m > 0) nInter++; }
-    for (const y of setB) { const m = best(y, setA, setA); onlyB += f(y) * (1 - m); }
+    for (const x of setA) { const [m, wm] = best(x, setB, setB), w = f(x); inter += wm * m; onlyA += w * (1 - m); if (m > 0) nInter++; }
+    for (const y of setB) { const [m] = best(y, setA, setA); onlyB += f(y) * (1 - m); }
     const den = inter + alpha * onlyA + beta * onlyB;
     if (den <= 0) return nInter > 0 ? 1 : 0; // nur Werte ohne Informationsgehalt
     return inter / den;
@@ -294,7 +299,25 @@
       const top = facets.filter(f => x.parts[f.key] != null && x.contrib[f.key] > 0)
         .map(f => ({ key: f.key, label: f.label || f.key, share: x.contrib[f.key], delta: x.parts[f.key] }))
         .sort((a, b) => b.share - a.share).slice(0, n);
-      return { top, d: x.d, coverage: x.coverage, sparse: x.sparse };
+      return { top, d: x.d, coverage: x.coverage, sparse: x.sparse, soft: softPairs(center, item) };
+    }
+    // Weiche Treffer offenlegen (Konzept 4 und 6): Werte des Zentrums, die der Eintrag nicht exakt hat, aber über
+    // ein verwandtes Meta-Objekt teilweise trifft, etwa „Krimi ≈ Thriller 60 %“. Absteigend nach s.
+    function softPairs(center, item) {
+      const out = [];
+      for (const f of facets) {
+        if (!f.sim) continue;
+        const va = center[f.key], vb = item[f.key];
+        if (isMissing(f, va) || isMissing(f, vb)) continue;
+        const setB = new Set(vb);
+        for (const x of new Set(va)) {
+          if (setB.has(x)) continue;
+          let m = 0, y = null;
+          for (const v of setB) { const s = Math.min(1, Math.max(0, f.sim(x, v) || 0)); if (s > m) { m = s; y = v; } }
+          if (m > 0) out.push({ key: f.key, label: f.label || f.key, value: x, match: y, s: m });
+        }
+      }
+      return out.sort((a, b) => b.s - a.s);
     }
     // Skelett-Ansicht: alle Facetten mit Gruppe, Gewicht, Parametern, Distanz und Anteil
     function skeleton(center, item) {
@@ -307,7 +330,7 @@
         soft: !!f.sim, delta: x.parts[f.key], sim: x.parts[f.key] == null ? null : 1 - x.parts[f.key],
         contrib: x.contrib[f.key]
       }));
-      return { rows, d: x.d, coverage: x.coverage, sparse: x.sparse, curation: schema.curation || null };
+      return { rows, d: x.d, coverage: x.coverage, sparse: x.sparse, curation: schema.curation || null, soft: softPairs(center, item) };
     }
 
     // ---------- Serendipität ohne Lernen (Konzept 5) ----------
@@ -402,21 +425,25 @@
       version: VERSION, items, schema, facets, comparable: facets, weightTotal: W_ALL, lambda: LAMBDA,
       isMissing: (key, v) => { const p = propOf(key); return p ? isMissing(p, v) : true; },
       facetDelta, distance, distanceSym, satisfaction, condMet, magnetTerm, magnetPull, neighbours, tauOf,
-      explain, skeleton, curate, adventure, serendipity: SER, strongFacets
+      explain, skeleton, softPairs, curate, adventure, serendipity: SER, strongFacets
     };
   }
 
-  // Ähnlichkeitstabelle aus Meta-Kubun-Dateien ({objects: [{id, sim: {id: s}}]}) → (a, b) => s, symmetrisch
-  // (aus kubun-kosmos übernommen; liefert opts.sim für weiche Treffer)
+  // Ähnlichkeitstabelle aus Meta-Kubun-Dateien → (a, b) => s, symmetrisch; liefert opts.sim für weiche Treffer.
+  // Zwei Formen: kubun-kosmos ({objects: [{id, sim: {id: s}}]}) und von Hand kuratiert ({pairs: [[a, b, s]]},
+  // Demonstrator schemas/meta/*.yaml). Bei doppelten Angaben gilt der größere Wert.
   function metaSim(metaDocs) {
     const m = new Map();
-    for (const doc of metaDocs) for (const o of doc.objects || []) {
-      for (const [b, s] of Object.entries(o.sim || {})) {
-        if (!m.has(o.id)) m.set(o.id, new Map());
-        if (!m.has(b)) m.set(b, new Map());
-        const x = Math.max(s, m.get(o.id).get(b) || 0);
-        m.get(o.id).set(b, x); m.get(b).set(o.id, Math.max(x, m.get(b).get(o.id) || 0));
-      }
+    const put = (a, b, s) => {
+      s = Math.min(1, Math.max(0, +s || 0)); if (a === b || !(s > 0)) return;
+      if (!m.has(a)) m.set(a, new Map());
+      if (!m.has(b)) m.set(b, new Map());
+      const x = Math.max(s, m.get(a).get(b) || 0, m.get(b).get(a) || 0);
+      m.get(a).set(b, x); m.get(b).set(a, x);
+    };
+    for (const doc of metaDocs) {
+      for (const o of doc.objects || []) if (o && typeof o === 'object') for (const [b, s] of Object.entries(o.sim || {})) put(o.id, b, s);
+      for (const p of doc.pairs || []) put(p[0], p[1], p[2]);
     }
     return (a, b) => { const r = m.get(a); return r ? (r.get(b) || 0) : 0; };
   }
